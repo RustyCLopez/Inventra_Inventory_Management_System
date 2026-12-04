@@ -1,0 +1,470 @@
+const { test, before, after } = require('node:test');
+const assert = require('node:assert/strict');
+const path = require('node:path');
+const crypto = require('node:crypto');
+const mongoose = require('mongoose');
+const bcrypt = require('bcryptjs');
+const request = require('supertest');
+const { MongoMemoryReplSet } = require('mongodb-memory-server');
+const { createApp } = require('../app');
+const { connectDatabase } = require('../config/database');
+const { initializeModels } = require('../services/bootstrap');
+const User = require('../models/User');
+const Category = require('../models/Category');
+const Supplier = require('../models/Supplier');
+const Product = require('../models/Product');
+const StockMovement = require('../models/StockMovement');
+const { encrypt, decrypt } = require('../utils/encryption');
+const { recordMovement, saveProduct, deleteReference } = require('../services/inventory');
+
+let replica, app, admin, staff, adminUser, staffUser, category, supplier, product;
+const key = crypto.randomBytes(32).toString('hex');
+const tokenFrom = (response) => {
+  const match = response.text.match(/name="_csrf" value="([a-f\d]+)"/);
+  assert.ok(match, 'CSRF token should be rendered');
+  return match[1];
+};
+async function csrf(agent, route = '/dashboard') {
+  return tokenFrom(await agent.get(route).expect(200));
+}
+async function post(agent, route, fields, source = '/dashboard') {
+  const token = await csrf(agent, source);
+  return agent
+    .post(route)
+    .type('form')
+    .send({ _csrf: token, ...fields });
+}
+const productFields = () => ({
+  name: 'Test keyboard',
+  sku: 'TEST-001',
+  category: String(category._id),
+  supplier: String(supplier._id),
+  unit: 'pcs',
+  cost: '250.50',
+  reorderLevel: '3',
+  description: 'Test product',
+});
+const movementFields = (changes = {}) => ({
+  product: String(product._id),
+  type: 'in',
+  quantity: '10',
+  reference: 'TEST-PO',
+  reason: 'Integration test stock',
+  requestId: crypto.randomUUID(),
+  ...changes,
+});
+
+before(
+  async () => {
+    replica = await MongoMemoryReplSet.create({
+      binary: {
+        version: '7.0.24',
+        downloadDir: path.join(__dirname, '..', '.cache', 'mongodb-binaries'),
+      },
+      replSet: { count: 1, storageEngine: 'wiredTiger' },
+    });
+    await connectDatabase(replica.getUri('inventra_test'));
+    await initializeModels();
+    [adminUser, staffUser] = await User.create([
+      {
+        name: 'Test Admin',
+        email: 'admin@test.example',
+        role: 'admin',
+        passwordHash: await bcrypt.hash('AdminTest123', 12),
+      },
+      {
+        name: 'Test Staff',
+        email: 'staff@test.example',
+        role: 'staff',
+        passwordHash: await bcrypt.hash('StaffTest123', 12),
+      },
+    ]);
+    app = createApp({
+      nodeEnv: 'test',
+      production: false,
+      sessionSecret: crypto.randomBytes(48).toString('hex'),
+      encryptionKey: key,
+      showDemoAccounts: false,
+    });
+    admin = request.agent(app);
+    staff = request.agent(app);
+  },
+  { timeout: 300000 }
+);
+
+after(async () => {
+  if (app) await app.locals.sessionStore.close();
+  await mongoose.disconnect();
+  if (replica) await replica.stop();
+});
+
+test('private routes redirect to login and every mutation requires CSRF', async () => {
+  await request(app).get('/products').expect(302).expect('Location', '/login');
+  await request(app)
+    .post('/login')
+    .type('form')
+    .send({ email: 'admin@test.example', password: 'AdminTest123' })
+    .expect(403);
+  const client = request.agent(app);
+  await client.get('/login');
+  await client
+    .post('/login')
+    .type('form')
+    .send({ _csrf: 'é'.repeat(64) })
+    .expect(403);
+});
+
+test('login verifies bcrypt, regenerates the session, and persists it in MongoDB', async () => {
+  const first = await admin.get('/login').expect(200);
+  const oldCookie = first.headers['set-cookie'][0].split(';')[0];
+  await admin
+    .post('/login')
+    .type('form')
+    .send({ _csrf: tokenFrom(first), email: 'admin@test.example', password: 'WrongPassword' })
+    .expect(401);
+  const login = await admin
+    .post('/login')
+    .type('form')
+    .send({
+      _csrf: await csrf(admin, '/login'),
+      email: 'ADMIN@test.example',
+      password: 'AdminTest123',
+    })
+    .expect(302)
+    .expect('Location', '/dashboard');
+  assert.notEqual(login.headers['set-cookie'][0].split(';')[0], oldCookie);
+  assert.match(login.headers['set-cookie'][0], /HttpOnly/);
+  assert.match(login.headers['set-cookie'][0], /SameSite=Lax/);
+  await admin.get('/dashboard').expect(200);
+  assert.ok((await mongoose.connection.db.collection('sessions').countDocuments()) > 0);
+  await post(
+    staff,
+    '/login',
+    { email: 'staff@test.example', password: 'StaffTest123' },
+    '/login'
+  ).then((res) => assert.equal(res.status, 302));
+  const saved = await User.findById(adminUser._id).select('+passwordHash');
+  assert.match(saved.passwordHash, /^\$2[aby]\$12\$/);
+  assert.equal(await bcrypt.compare('AdminTest123', saved.passwordHash), true);
+});
+
+test('categories and suppliers support create, read, edit and validation', async () => {
+  assert.equal(
+    (await post(admin, '/categories', { name: 'Electronics', description: 'Test category' }))
+      .status,
+    302
+  );
+  category = await Category.findOne({ name: 'Electronics' });
+  assert.equal((await post(admin, '/categories', { name: 'electronics' })).status, 400);
+  assert.equal(
+    (
+      await post(admin, `/categories/${category._id}/edit`, {
+        name: 'Electronics',
+        description: 'Updated description',
+      })
+    ).status,
+    302
+  );
+  assert.equal(
+    (
+      await post(admin, '/suppliers', {
+        name: 'Test Supplier',
+        email: 'orders@supplier.example',
+        phone: 'DEMO',
+        contactPerson: 'Sam Test',
+        address: 'Fictional address',
+        privateNotes: 'Fictional payment instructions',
+      })
+    ).status,
+    302
+  );
+  supplier = await Supplier.findOne({ name: 'Test Supplier' });
+  const stored = await Supplier.findById(supplier._id).select('+privateNotesEncrypted');
+  assert.ok(!stored.privateNotesEncrypted.includes('Fictional payment'));
+  assert.equal(decrypt(stored.privateNotesEncrypted, key), 'Fictional payment instructions');
+  const page = await admin.get(`/suppliers/${supplier._id}`).expect(200);
+  assert.ok(page.text.includes('Fictional payment instructions'));
+  await admin.get(`/categories/${category._id}`).expect(200);
+});
+
+test('staff can edit supplier contacts without seeing or overwriting encrypted notes', async () => {
+  const page = await staff.get(`/suppliers/${supplier._id}/edit`).expect(200);
+  assert.ok(!page.text.includes('Fictional payment instructions'));
+  assert.ok(!page.text.includes('name="privateNotes"'));
+  assert.equal(
+    (
+      await post(staff, `/suppliers/${supplier._id}/edit`, {
+        name: 'Test Supplier',
+        email: 'new@supplier.example',
+        privateNotes: 'tampered',
+        privateNotesEncrypted: 'tampered',
+      })
+    ).status,
+    302
+  );
+  const stored = await Supplier.findById(supplier._id).select('+privateNotesEncrypted');
+  assert.equal(decrypt(stored.privateNotesEncrypted, key), 'Fictional payment instructions');
+  assert.equal(stored.email, 'new@supplier.example');
+});
+
+test('products validate input, reject missing relationships and duplicate SKUs, and populate details', async () => {
+  assert.equal((await post(admin, '/products', { ...productFields(), cost: '-1' })).status, 400);
+  assert.equal(
+    (await post(admin, '/products', { ...productFields(), reorderLevel: '1.5' })).status,
+    400
+  );
+  assert.equal(
+    (
+      await post(admin, '/products', {
+        ...productFields(),
+        category: String(new mongoose.Types.ObjectId()),
+      })
+    ).status,
+    404
+  );
+  assert.equal(await Product.countDocuments(), 0);
+  const response = await post(admin, '/products', { ...productFields(), quantity: '999' });
+  assert.equal(response.status, 302);
+  product = await Product.findOne({ sku: 'TEST-001' });
+  assert.equal(product.quantity, 0, 'Mass assignment cannot change stock');
+  assert.equal(product.costCentavos, 25050);
+  const page = await admin.get(`/products/${product._id}`).expect(200);
+  assert.ok(page.text.includes('Electronics') && page.text.includes('Test Supplier'));
+  assert.equal((await post(admin, '/products', productFields())).status, 400);
+  assert.equal(
+    (
+      await post(staff, `/products/${product._id}/edit`, {
+        ...productFields(),
+        name: 'Updated keyboard',
+        quantity: '100',
+      })
+    ).status,
+    302
+  );
+  assert.equal((await Product.findById(product._id)).quantity, 0);
+});
+
+test('stock in/out, insufficient stock, and double submission preserve the correct balance', async () => {
+  const incoming = movementFields();
+  assert.equal((await post(staff, '/movements', incoming)).status, 302);
+  assert.equal((await post(staff, '/movements', incoming)).status, 302);
+  assert.equal((await Product.findById(product._id)).quantity, 10);
+  assert.equal(await StockMovement.countDocuments(), 1);
+  assert.equal(
+    (await post(staff, '/movements', movementFields({ type: 'out', quantity: '4' }))).status,
+    302
+  );
+  assert.equal(
+    (await post(staff, '/movements', movementFields({ type: 'out', quantity: '7' }))).status,
+    400
+  );
+  assert.equal((await post(staff, '/movements', movementFields({ quantity: '1.5' }))).status, 400);
+  assert.equal((await Product.findById(product._id)).quantity, 6);
+  assert.equal(await StockMovement.countDocuments(), 2);
+});
+
+test('concurrent stock-out requests cannot oversell available inventory', async () => {
+  const attempts = await Promise.allSettled(
+    [1, 2].map(() =>
+      recordMovement({ ...movementFields({ type: 'out', quantity: 4 }), quantity: 4 }, staffUser)
+    )
+  );
+  assert.equal(attempts.filter((result) => result.status === 'fulfilled').length, 1);
+  assert.equal(attempts.filter((result) => result.status === 'rejected').length, 1);
+  assert.equal((await Product.findById(product._id)).quantity, 2);
+  assert.equal(await StockMovement.countDocuments(), 3);
+});
+
+test('only admins may adjust stock, delete records, or manage accounts', async () => {
+  await staff.get('/users').expect(403);
+  assert.equal(
+    (await post(staff, '/users', { name: 'Injected Admin', role: 'admin' })).status,
+    403
+  );
+  assert.equal(
+    (await post(staff, '/movements', movementFields({ type: 'adjustment', quantity: '1' }))).status,
+    403
+  );
+  assert.equal((await post(staff, `/products/${product._id}/delete`, {})).status, 403);
+  assert.equal(
+    (await post(admin, '/movements', movementFields({ type: 'adjustment', quantity: '-1' })))
+      .status,
+    302
+  );
+  assert.equal((await Product.findById(product._id)).quantity, 1);
+  assert.equal(
+    (await post(admin, '/movements', movementFields({ type: 'adjustment', quantity: '-2' })))
+      .status,
+    400
+  );
+});
+
+test('referenced records and product history are protected from deletion', async () => {
+  assert.equal((await post(admin, `/categories/${category._id}/delete`, {})).status, 409);
+  assert.equal((await post(admin, `/suppliers/${supplier._id}/delete`, {})).status, 409);
+  assert.equal((await post(admin, `/products/${product._id}/delete`, {})).status, 409);
+  const unused = await saveProduct(null, {
+    ...productFields(),
+    sku: 'UNUSED-001',
+    costCentavos: 100,
+    reorderLevel: 0,
+  });
+  assert.equal((await post(admin, `/products/${unused._id}/delete`, {})).status, 302);
+  assert.equal(await Product.findById(unused._id), null);
+  const emptyCategory = await Category.create({
+    name: 'Unused category',
+    nameKey: 'unused category',
+  });
+  const emptySupplier = await Supplier.create({
+    name: 'Unused supplier',
+    nameKey: 'unused supplier',
+  });
+  assert.equal((await post(admin, `/categories/${emptyCategory._id}/delete`, {})).status, 302);
+  assert.equal((await post(admin, `/suppliers/${emptySupplier._id}/delete`, {})).status, 302);
+});
+
+test('search, filters, pagination, forms and error pages render correctly', async () => {
+  const search = await admin.get('/products?q=Updated&status=low').expect(200);
+  assert.ok(search.text.includes('Updated keyboard'));
+  const escaped = await admin.get('/products?q=%5B').expect(200);
+  assert.ok(escaped.text.includes('No products here yet'));
+  for (const route of [
+    '/products/new',
+    `/products/${product._id}/edit`,
+    '/products?page=2',
+    '/categories',
+    '/categories/new',
+    `/categories/${category._id}/edit`,
+    '/suppliers',
+    '/suppliers/new',
+    '/movements',
+    '/movements?type=out&q=keyboard',
+    '/movements/new',
+    '/users',
+    '/users/new',
+    `/users/${staffUser._id}/edit`,
+  ])
+    await admin.get(route).expect(200);
+  await admin.get('/products/not-an-id').expect(400);
+  await admin.get(`/products/${new mongoose.Types.ObjectId()}`).expect(404);
+  await admin.get('/does-not-exist').expect(404);
+  await request(app).get('/assets/css/app.css').expect(200);
+  await request(app).get('/vendor/bootstrap.min.css').expect(200);
+});
+
+test('Mongoose schema validation rejects invalid records independent of HTML forms', async () => {
+  await assert.rejects(
+    Product.create({ ...productFields(), sku: 'BAD-001', costCentavos: -1, reorderLevel: 3 }),
+    { name: 'ValidationError' }
+  );
+  await assert.rejects(Category.create({ name: 'A', nameKey: 'a' }), { name: 'ValidationError' });
+  await assert.rejects(
+    User.create({
+      name: 'Invalid User',
+      email: 'invalid@example.test',
+      role: 'superadmin',
+      passwordHash: 'test',
+    }),
+    { name: 'ValidationError' }
+  );
+});
+
+test('AES-256-GCM uses a fresh IV and rejects tampering and wrong keys', () => {
+  const first = encrypt('Private fictional note', key);
+  const second = encrypt('Private fictional note', key);
+  assert.notEqual(first, second);
+  const [version, iv, tag, ciphertext] = first.split(':');
+  assert.equal(version, 'v1');
+  assert.equal(iv.length, 24);
+  assert.equal(tag.length, 32);
+  assert.equal(decrypt(first, key), 'Private fictional note');
+  const changed = `${ciphertext.slice(0, -2)}${ciphertext.endsWith('00') ? '01' : '00'}`;
+  assert.throws(() => decrypt([version, iv, tag, changed].join(':'), key));
+  assert.throws(() => decrypt(first, crypto.randomBytes(32).toString('hex')));
+});
+
+test('account creation hashes passwords, role changes apply immediately and inactive users lose access', async () => {
+  const created = await post(admin, '/users', {
+    name: 'New Member',
+    email: 'new@team.example',
+    password: 'NewMember123',
+    role: 'staff',
+    active: 'true',
+  });
+  assert.equal(created.status, 302);
+  const account = await User.findOne({ email: 'new@team.example' }).select('+passwordHash');
+  assert.equal(await bcrypt.compare('NewMember123', account.passwordHash), true);
+  assert.equal(
+    (
+      await post(admin, `/users/${adminUser._id}/edit`, {
+        name: 'Test Admin',
+        email: 'admin@test.example',
+        role: 'staff',
+        active: 'false',
+      })
+    ).status,
+    400
+  );
+  assert.equal(
+    (
+      await post(admin, `/users/${staffUser._id}/edit`, {
+        name: 'Test Staff',
+        email: 'staff@test.example',
+        role: 'admin',
+        active: 'true',
+      })
+    ).status,
+    302
+  );
+  await staff.get('/users').expect(200);
+  assert.equal(
+    (
+      await post(admin, `/users/${staffUser._id}/edit`, {
+        name: 'Test Staff',
+        email: 'staff@test.example',
+        role: 'staff',
+        active: 'false',
+      })
+    ).status,
+    302
+  );
+  await staff.get('/dashboard').expect(302).expect('Location', '/login');
+});
+
+test('production cookies are secure and dynamic responses are never cached', async () => {
+  const production = createApp({
+    nodeEnv: 'production',
+    production: true,
+    sessionSecret: crypto.randomBytes(48).toString('hex'),
+    encryptionKey: key,
+    showDemoAccounts: true,
+  });
+  const page = await request(production)
+    .get('/login')
+    .set('X-Forwarded-Proto', 'https')
+    .expect(200);
+  assert.match(page.headers['set-cookie'][0], /; Secure/);
+  assert.match(page.headers['cache-control'], /no-store/);
+  assert.ok(!page.text.includes('data-demo-email'));
+});
+
+test('logout destroys the persisted session and clears its cookie', async () => {
+  const response = await post(admin, '/logout', {});
+  assert.equal(response.status, 302);
+  assert.match(response.headers['set-cookie'][0], /inventra\.sid=;/);
+  await admin.get('/dashboard').expect(302).expect('Location', '/login');
+});
+
+test('Vercel handler initializes once and serves the same EJS app across warm invocations', async () => {
+  process.env.MONGODB_URI = replica.getUri('inventra_test');
+  process.env.SESSION_SECRET = crypto.randomBytes(48).toString('hex');
+  process.env.ENCRYPTION_KEY = key;
+  process.env.NODE_ENV = 'test';
+  const { initialize } = require('../services/runtime');
+  const first = await initialize();
+  assert.equal(first, await initialize());
+  const handler = require('../api');
+  const response = await request(handler).get('/login').expect(200);
+  assert.ok(response.text.includes('inventra'));
+  await request(handler).get('/health').expect(200).expect({ status: 'ok' });
+});

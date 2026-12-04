@@ -1,0 +1,330 @@
+/* Inventra navigation: an inset evergreen panel with a lime selection tab. */
+.sidebar {
+  width: 248px;
+  inset: 14px auto 14px 14px;
+  padding: 29px 16px 16px;
+  border: 1px solid #26493d;
+  border-radius: 22px;
+  background: #163b30;
+  box-shadow: 0 8px 30px #173c3010;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #42604f transparent;
+}
+.sidebar .brand {
+  color: #f5f9ee;
+  font-size: 1.875rem;
+  padding: 0 8px;
+  gap: 10px;
+}
+.sidebar .brand-mark {
+  background: #d9efac;
+  color: #183e2e;
+  border-radius: 12px;
+  width: 39px;
+  height: 39px;
+  transform: rotate(-8deg);
+}
+.sidebar .brand-mark .icon {
+  transform: rotate(8deg);
+  width: 25px;
+  height: 25px;
+}
+.sidebar .brand-period {
+  color: #d9efac;
+}
+.sidebar-heading {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin: 22px 9px 35px;
+}
+.sidebar-heading-label {
+  font-size: 0.5625rem;
+  font-weight: 500;
+  letter-spacing: 1.35px;
+  white-space: nowrap;
+  color: #a9c2aa;
+}
+.sidebar-heading-line {
+  height: 1px;
+  flex: 1;
+  background: #486553;
+}
+.sidebar-heading-glyph {
+  width: 12px;
+  height: 12px;
+  border: 1px solid #8da981;
+  border-radius: 2px;
+  position: relative;
+  flex-shrink: 0;
+}
+.sidebar-heading-glyph::after {
+  content: '';
+  width: 4px;
+  height: 4px;
+  position: absolute;
+  left: 3px;
+  top: 3px;
+  background: #b6ce97;
+}
+.sidebar .nav-caption {
+  color: #8fab8c;
+  margin: 0 12px 15px;
+  font-size: 0.625rem;
+  letter-spacing: 1.6px;
+  font-weight: 500;
+}
+.sidebar .nav-item {
+  border-radius: 12px;
+  min-height: 54px;
+  padding: 9px 11px;
+  color: #bbccba;
+  margin-bottom: 8px;
+  gap: 12px;
+  font-size: 0.875rem;
+  font-weight: 450;
+  transition:
+    background 0.16s ease,
+    color 0.16s ease;
+}
+.sidebar .nav-icon {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 1px solid #426151;
+  border-radius: 9px;
+  background: #ffffff03;
+  flex-shrink: 0;
+  color: #a8c2a0;
+}
+.sidebar .nav-icon .icon {
+  height: 18px;
+  width: 18px;
+}
+.sidebar .nav-item:hover {
+  background: #244c3d;
+  color: #f3f9e9;
+}
+.sidebar .nav-item:hover .nav-icon {
+  border-color: #68856b;
+}
+.sidebar .nav-item.active {
+  color: #203b28;
+  background: #d9efac;
+  font-weight: 650;
+  box-shadow: 0 3px 0 #091e151a;
+}
+.sidebar .nav-item.active .nav-icon {
+  background: #224932;
+  border-color: #224932;
+  color: #e1f5be;
+}
+.nav-active-mark {
+  width: 5px;
+  height: 17px;
+  border-radius: 3px;
+  background: #7a9d58;
+  margin-left: auto;
+}
+.sidebar .nav-caption-admin {
+  margin-top: 30px;
+  margin-bottom: 15px;
+  padding-top: 23px;
+  border-top: 1px solid #365445;
+  font-size: 0.5625rem;
+  letter-spacing: 1.45px;
+}
+.sidebar-bottom {
+  padding-top: 34px;
+}
+.sidebar-quick-add {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 15px 11px;
+  margin: 0 0 20px;
+  border: 1px dashed #6b8563;
+  border-radius: 12px;
+  text-decoration: none;
+  color: #d6e7bc;
+  background: #cce69f05;
+}
+.sidebar-quick-add:hover {
+  background: #cce69f10;
+  color: #e5f6cc;
+  border-color: #a9c38a;
+}
+.quick-add-symbol {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  width: 29px;
+  height: 29px;
+  background: #30543b;
+  color: #c9e6a1;
+  flex-shrink: 0;
+}
+.quick-add-symbol .icon {
+  width: 18px;
+  height: 18px;
+}
+.sidebar-quick-add > span > strong {
+  display: block;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+.sidebar-quick-add > span > span {
+  display: block;
+  font-size: 0.625rem;
+  color: #9fb59a;
+  margin-top: 4px;
+}
+.sidebar-quick-add > .icon {
+  width: 19px;
+  height: 19px;
+  margin-left: auto;
+  color: #7f9e74;
+}
+.sidebar .profile {
+  background: #244b3b;
+  border: 1px solid #3b6048;
+  border-radius: 12px;
+  padding: 13px 10px;
+  gap: 9px;
+}
+.sidebar .profile .avatar {
+  background: #c4d9a7;
+  color: #35502d;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  font-size: 0.875rem;
+}
+.sidebar .profile-text strong {
+  color: #e8f1dd;
+  font-weight: 550;
+  font-size: 0.8125rem;
+}
+.sidebar .profile-text span {
+  color: #9bb792;
+  font-size: 0.6875rem;
+}
+.sidebar .profile .icon-button {
+  color: #b0c69f;
+  width: 27px;
+  height: 31px;
+}
+.sidebar .profile .icon-button:hover {
+  background: #3e6147;
+  color: #e1f3ca;
+}
+.sidebar-footnote {
+  display: flex;
+  justify-content: space-between;
+  padding: 19px 7px 0;
+  font-size: 0.5rem;
+  letter-spacing: 1.5px;
+  color: #88a080;
+}
+.sidebar-footnote > span:last-child {
+  letter-spacing: 0.4px;
+}
+.main-shell {
+  margin-left: 276px;
+}
+@media (min-width: 1650px) {
+  .sidebar {
+    width: 258px;
+  }
+  .main-shell {
+    margin-left: 286px;
+  }
+}
+@media (max-width: 1200px) and (min-width: 761px) {
+  .sidebar {
+    width: 228px;
+    left: 10px;
+    top: 10px;
+    bottom: 10px;
+    padding-left: 13px;
+    padding-right: 13px;
+    border-radius: 18px;
+  }
+  .main-shell {
+    margin-left: 248px;
+  }
+  .sidebar .brand {
+    font-size: 1.75rem;
+    gap: 8px;
+  }
+  .sidebar-heading-label {
+    font-size: 0.5rem;
+    letter-spacing: 1.15px;
+  }
+  .sidebar .nav-item {
+    gap: 9px;
+    font-size: 0.8125rem;
+    padding-left: 9px;
+    padding-right: 9px;
+  }
+  .sidebar .nav-icon {
+    width: 29px;
+    height: 29px;
+  }
+  .sidebar-quick-add {
+    gap: 8px;
+    padding-left: 9px;
+    padding-right: 9px;
+  }
+  .sidebar-quick-add > span > span {
+    font-size: 0.5625rem;
+  }
+}
+@media (max-width: 760px) {
+  .sidebar {
+    width: 248px;
+    transform: translateX(calc(-100% - 20px));
+    inset: 10px auto 10px 10px;
+    border-radius: 18px;
+  }
+  .main-shell {
+    margin-left: 0;
+  }
+  .nav-open .sidebar {
+    transform: translateX(0);
+  }
+  .nav-open .nav-backdrop {
+    background: #0b271c99;
+    backdrop-filter: blur(3px);
+  }
+}
+@media (max-height: 790px) {
+  .sidebar {
+    padding-top: 22px;
+  }
+  .sidebar-heading {
+    margin-top: 18px;
+    margin-bottom: 25px;
+  }
+  .sidebar .nav-item {
+    min-height: 47px;
+    margin-bottom: 6px;
+  }
+  .sidebar .nav-caption-admin {
+    margin-top: 20px;
+    padding-top: 18px;
+  }
+  .sidebar-bottom {
+    padding-top: 25px;
+  }
+  .sidebar-quick-add {
+    padding-top: 12px;
+    padding-bottom: 12px;
+    margin-bottom: 14px;
+  }
+  .sidebar-footnote {
+    padding-top: 13px;
+  }
+}

@@ -1,0 +1,10 @@
+const router = require('express').Router();
+const { requireAdmin } = require('../middleware/role');
+const user = require('../controllers/userController');
+router.use(requireAdmin);
+router.get('/', user.index);
+router.get('/new', user.newForm);
+router.post('/', user.save);
+router.get('/:id/edit', user.editForm);
+router.post('/:id/edit', user.save);
+module.exports = router;

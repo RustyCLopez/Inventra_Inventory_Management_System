@@ -1,0 +1,10 @@
+.env
+.env.*
+.data
+.cache
+node_modules
+tests
+docs
+*.zip
+*.log
+test-results

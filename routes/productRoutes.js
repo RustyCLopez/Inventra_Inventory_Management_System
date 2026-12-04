@@ -1,0 +1,11 @@
+const router = require('express').Router();
+const { requireAdmin } = require('../middleware/role');
+const product = require('../controllers/productController');
+router.get('/', product.index);
+router.get('/new', product.newForm);
+router.post('/', product.save);
+router.get('/:id/edit', product.editForm);
+router.post('/:id/edit', product.save);
+router.post('/:id/delete', requireAdmin, product.remove);
+router.get('/:id', product.show);
+module.exports = router;

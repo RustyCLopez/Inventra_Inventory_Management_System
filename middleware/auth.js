@@ -1,0 +1,17 @@
+const User = require('../models/User');
+async function loadUser(req, res, next) {
+  res.locals.currentUser = null;
+  if (req.session.userId) {
+    const user = await User.findById(req.session.userId).lean();
+    if (user?.active) {
+      req.user = user;
+      res.locals.currentUser = user;
+    } else delete req.session.userId;
+  }
+  next();
+}
+function requireLogin(req, res, next) {
+  if (!req.user) return res.redirect('/login');
+  next();
+}
+module.exports = { loadUser, requireLogin };

@@ -1,0 +1,20 @@
+<div class="nav-backdrop" data-nav-close></div>
+<aside class="sidebar" id="main-navigation" aria-label="Main navigation">
+  <a href="/dashboard" class="brand"><span class="brand-mark"><%- include('icon', { name: 'box' }) %></span>inventra<span class="brand-period">.</span></a>
+  <div class="sidebar-heading"><span class="sidebar-heading-label">INVENTORY MANAGEMENT</span><span class="sidebar-heading-line"></span><span class="sidebar-heading-glyph" aria-hidden="true"></span></div>
+  <div class="nav-caption">THE WORKSPACE</div>
+  <nav>
+    <% const navigation = [{href:'/dashboard',label:'Overview',icon:'grid'},{href:'/products',label:'Products',icon:'box'},{href:'/categories',label:'Categories',icon:'layers'},{href:'/suppliers',label:'Suppliers',icon:'truck'},{href:'/movements',label:'Stock movements',icon:'activity'}]; %>
+    <% navigation.forEach(item => { const active = currentPath.startsWith(item.href); %>
+      <a class="nav-item <%= active ? 'active' : '' %>" href="<%= item.href %>" <%- active ? 'aria-current="page"' : '' %>><span class="nav-icon"><%- include('icon', {name:item.icon}) %></span><span><%= item.label %></span><% if(active) { %><span class="nav-active-mark" aria-hidden="true"></span><% } %></a>
+    <% }); %>
+    <% if (currentUser.role === 'admin') { %>
+      <div class="nav-caption nav-caption-admin">PEOPLE & PERMISSIONS</div>
+      <a class="nav-item <%= currentPath.startsWith('/users') ? 'active' : '' %>" href="/users" <%- currentPath.startsWith('/users') ? 'aria-current="page"' : '' %>><span class="nav-icon"><%- include('icon', {name:'users'}) %></span><span>Team & access</span><% if(currentPath.startsWith('/users')) { %><span class="nav-active-mark" aria-hidden="true"></span><% } %></a>
+    <% } %>
+  </nav>
+  <div class="sidebar-bottom"><a class="sidebar-quick-add" href="/products/new"><span class="quick-add-symbol"><%- include('icon', {name:'plus'}) %></span><span><strong>A new arrival?</strong><span>Add it to your inventory</span></span><%- include('icon', {name:'box'}) %></a>
+    <div class="profile"><span class="avatar"><%= currentUser.name.charAt(0).toUpperCase() %></span><div class="profile-text"><strong><%= currentUser.name %></strong><span><%= currentUser.role === 'admin' ? 'Administrator' : 'Staff member' %></span></div><form action="/logout" method="post"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="icon-button" aria-label="Sign out" title="Sign out"><%- include('icon', {name:'logout'}) %></button></form></div>
+    <div class="sidebar-footnote"><span>INVENTRA SYSTEM</span><span>v1.0</span></div>
+  </div>
+</aside>

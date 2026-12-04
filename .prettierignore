@@ -1,0 +1,6 @@
+node_modules/
+.cache/
+.data/
+.env
+package-lock.json
+views/
