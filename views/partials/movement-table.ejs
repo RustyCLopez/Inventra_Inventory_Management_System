@@ -1,4 +1,61 @@
-<div class="table-responsive"><table class="table inventory-table"><thead><tr><th>Movement</th><% if (typeof showProduct === 'undefined' || showProduct) { %><th>Product</th><% } %><th>Quantity</th><th>Balance after</th><th>Recorded by</th><th>Date</th></tr></thead><tbody>
-<% movements.forEach(movement => { %><tr><td><span class="movement-type <%= movement.type %>"><%- include('icon', {name:movement.type === 'adjustment' ? 'sliders' : movement.type === 'in' ? 'download' : 'upload'}) %><%= movement.type === 'in' ? 'Stock in' : movement.type === 'out' ? 'Stock out' : 'Adjustment' %></span><span class="cell-subtitle"><%= movement.reference || 'No reference' %></span><span class="movement-reason"><%= movement.reason %></span></td><% if (typeof showProduct === 'undefined' || showProduct) { %><td><% if (movement.product) { %><a class="record-link" href="/products/<%= movement.product._id %>"><%= movement.product.name %></a><span class="cell-subtitle"><%= movement.product.sku %></span><% } else { %>Unavailable<% } %></td><% } %><td class="tabular"><strong class="<%= movement.type === 'out' || movement.quantity < 0 ? 'text-danger' : 'text-success' %>"><%= movement.type === 'out' ? '−' : movement.quantity > 0 ? '+' : '' %><%= number(movement.quantity) %></strong></td><td class="tabular"><%= number(movement.balanceAfter) %></td><td><%= movement.performedBy?.name || 'Unavailable' %></td><td class="date-cell"><%= dateTime(movement.createdAt) %></td></tr><% }); %>
-<% if (!movements.length) { %><tr><td colspan="6"><div class="empty-state"><%- include('icon', {name:'activity'}) %><h3>No stock movements yet</h3><p>Record a stock-in to start your inventory history.</p><a href="/movements/new" class="btn btn-primary">Record movement</a></div></td></tr><% } %>
-</tbody></table></div>
+<div class="table-responsive">
+  <table class="table inventory-table">
+    <thead>
+      <tr>
+        <th>Movement</th>
+        <% if (typeof showProduct === 'undefined' || showProduct) { %>
+          <th>Product</th>
+        <% } %>
+        <th>Quantity</th>
+        <th>Balance after</th>
+        <th>Recorded by</th>
+        <th>Date</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% movements.forEach((movement) => { %>
+        <tr>
+          <td>
+            <span class="movement-type <%= movement.type %>"><%- include('icon', {name:movement.type === 'adjustment' ? 'sliders' : movement.type === 'in' ? 'download' : 'upload'}) %><%= movement.type === 'in' ? 'Stock in' : movement.type === 'out' ? 'Stock out' : 'Adjustment' %></span>
+            <span class="cell-subtitle"><%= movement.reference || 'No reference' %></span>
+            <span class="movement-reason"><%= movement.reason %></span>
+          </td>
+          <% if (typeof showProduct === 'undefined' || showProduct) { %>
+            <td>
+              <% if (movement.product) { %>
+                <a class="record-link" href="/products/<%= movement.product._id %>">
+                  <%= movement.product.name %>
+                </a>
+                <span class="cell-subtitle"><%= movement.product.sku %></span>
+              <% } else { %>
+                Unavailable
+              <% } %>
+            </td>
+          <% } %>
+          <td class="tabular">
+            <strong
+              class="<%= movement.type === 'out' || movement.quantity < 0 ? 'text-danger' : 'text-success' %>"
+            >
+              <%= movement.type === 'out' ? '−' : movement.quantity > 0 ? '+' : '' %><%= number(movement.quantity) %>
+            </strong>
+          </td>
+          <td class="tabular"><%= number(movement.balanceAfter) %></td>
+          <td><%= movement.performedBy?.name || 'Unavailable' %></td>
+          <td class="date-cell"><%= dateTime(movement.createdAt) %></td>
+        </tr>
+      <% }); %>
+      <% if (!movements.length) { %>
+        <tr>
+          <td colspan="6">
+            <div class="empty-state">
+              <%- include('icon', { name: 'activity' }) %>
+              <h3>No stock movements yet</h3>
+              <p>Record a stock-in to start your inventory history.</p>
+              <a href="/movements/new" class="btn btn-primary">Record movement</a>
+            </div>
+          </td>
+        </tr>
+      <% } %>
+    </tbody>
+  </table>
+</div>

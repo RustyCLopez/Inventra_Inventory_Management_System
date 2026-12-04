@@ -1,3 +1,105 @@
-<%- include('../partials/start', {subtitle:'Set up an account and choose the permissions it needs.', actions:[{href:'/users',label:'Back to team',secondary:true}]}) %>
-<div class="form-layout"><section class="panel form-panel"><div class="panel-heading"><div><h2>Account details</h2><p>Fields marked with * are required.</p></div></div><div class="panel-body"><% if(error) { %><div class="alert alert-danger" role="alert"><%= error %></div><% } %><form method="post" action="/users<%= editing ? `/${account._id}/edit` : '' %>"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><div class="row g-4"><div class="col-12"><label class="form-label" for="name">Full name *</label><input class="form-control" id="name" name="name" required minlength="2" maxlength="80" value="<%= account.name || '' %>" autocomplete="name"></div><div class="col-12"><label class="form-label" for="email">Email address *</label><input class="form-control" id="email" name="email" type="email" required maxlength="120" value="<%= account.email || '' %>" autocomplete="off"></div><div class="col-12"><label class="form-label" for="password"><%= editing ? 'New password' : 'Password *' %></label><input class="form-control" id="password" name="password" type="password" minlength="10" maxlength="72" autocomplete="new-password" <%= editing ? '' : 'required' %>><div class="form-text">At least 10 characters with uppercase, lowercase, and a number. Maximum 72 UTF-8 bytes.<%= editing ? ' Leave blank to keep the current password.' : '' %></div></div><div class="col-md-6"><label class="form-label" for="role">Role *</label><select class="form-select" id="role" name="role" required><option value="staff" <%= account.role === 'staff' ? 'selected' : '' %>>Staff</option><option value="admin" <%= account.role === 'admin' ? 'selected' : '' %>>Administrator</option></select></div><div class="col-md-6"><label class="form-label" for="active">Account status *</label><select class="form-select" id="active" name="active" required><option value="true" <%= account.active ? 'selected' : '' %>>Active</option><option value="false" <%= !account.active ? 'selected' : '' %>>Inactive</option></select></div></div><div class="form-actions"><a class="btn btn-outline-secondary" href="/users">Cancel</a><button class="btn btn-primary"><%- include('../partials/icon', {name:'check'}) %><%= editing ? 'Save changes' : 'Create account' %></button></div></form></div></section><aside class="form-aside"><span class="aside-icon"><%- include('../partials/icon', {name:'shield'}) %></span><h3>Give access with care</h3><p>Staff can manage everyday inventory work. Administrators can also delete unused records, make adjustments, and manage accounts.</p><hr><h3>Keep the history</h3><p>Deactivate an account when someone leaves. Their past stock movements stay connected to their name.</p></aside></div>
+<%-
+  include('../partials/start', {
+    subtitle: 'Set up an account and choose the permissions it needs.',
+    actions: [{ href: '/users', label: 'Back to team', secondary: true }],
+  })
+%>
+<div class="form-layout">
+  <section class="panel form-panel">
+    <div class="panel-heading">
+      <div>
+        <h2>Account details</h2>
+        <p>Fields marked with * are required.</p>
+      </div>
+    </div>
+    <div class="panel-body">
+      <% if (error) { %>
+        <div class="alert alert-danger" role="alert"><%= error %></div>
+      <% } %>
+      <form method="post" action="/users<%= editing ? `/${account._id}/edit` : '' %>">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+        <div class="row g-4">
+          <div class="col-12">
+            <label class="form-label" for="name">Full name *</label>
+            <input
+              class="form-control"
+              id="name"
+              name="name"
+              required
+              minlength="2"
+              maxlength="80"
+              value="<%= account.name || '' %>"
+              autocomplete="name"
+            />
+          </div>
+          <div class="col-12">
+            <label class="form-label" for="email">Email address *</label>
+            <input
+              class="form-control"
+              id="email"
+              name="email"
+              type="email"
+              required
+              maxlength="120"
+              value="<%= account.email || '' %>"
+              autocomplete="off"
+            />
+          </div>
+          <div class="col-12">
+            <label class="form-label" for="password">
+              <%= editing ? 'New password' : 'Password *' %>
+            </label>
+            <input
+              class="form-control"
+              id="password"
+              name="password"
+              type="password"
+              minlength="10"
+              maxlength="72"
+              autocomplete="new-password"
+              <%= editing ? '' : 'required' %>
+            />
+            <div class="form-text">
+              At least 10 characters with uppercase, lowercase, and a number. Maximum 72 UTF-8
+              bytes.
+              <%= editing ? ' Leave blank to keep the current password.' : '' %>
+            </div>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label" for="role">Role *</label>
+            <select class="form-select" id="role" name="role" required>
+              <option value="staff" <%= account.role === 'staff' ? 'selected' : '' %>>Staff</option>
+              <option value="admin" <%= account.role === 'admin' ? 'selected' : '' %>>Administrator</option>
+            </select>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label" for="active">Account status *</label>
+            <select class="form-select" id="active" name="active" required>
+              <option value="true" <%= account.active ? 'selected' : '' %>>Active</option>
+              <option value="false" <%= !account.active ? 'selected' : '' %>>Inactive</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-actions">
+          <a class="btn btn-outline-secondary" href="/users">Cancel</a>
+          <button class="btn btn-primary"><%- include('../partials/icon', {name:'check'}) %><%= editing ? 'Save changes' : 'Create account' %></button>
+        </div>
+      </form>
+    </div>
+  </section>
+  <aside class="form-aside">
+    <span class="aside-icon"><%- include('../partials/icon', { name: 'shield' }) %></span>
+    <h3>Give access with care</h3>
+    <p>
+      Staff can manage everyday inventory work. Administrators can also delete unused records, make
+      adjustments, and manage accounts.
+    </p>
+    <hr />
+    <h3>Keep the history</h3>
+    <p>
+      Deactivate an account when someone leaves. Their past stock movements stay connected to their
+      name.
+    </p>
+  </aside>
+</div>
 <%- include('../partials/end') %>

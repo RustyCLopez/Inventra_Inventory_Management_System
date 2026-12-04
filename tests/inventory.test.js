@@ -465,6 +465,6 @@ test('Vercel handler initializes once and serves the same EJS app across warm in
   assert.equal(first, await initialize());
   const handler = require('../api');
   const response = await request(handler).get('/login').expect(200);
-  assert.ok(response.text.includes('inventra'));
+  assert.ok(response.text.includes('Inventra'));
   await request(handler).get('/health').expect(200).expect({ status: 'ok' });
 });

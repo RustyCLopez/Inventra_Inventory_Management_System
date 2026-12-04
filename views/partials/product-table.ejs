@@ -1,4 +1,67 @@
-<div class="table-responsive"><table class="table inventory-table"><thead><tr><th>Product</th><th>Category</th><th>Stock on hand</th><th>Unit cost</th><th>Status</th><th><span class="visually-hidden">Actions</span></th></tr></thead><tbody>
-<% products.forEach(product => { const status = stockStatus(product); %><tr><td><div class="product-cell"><span class="product-avatar"><%- include('icon', {name:'box'}) %></span><div><a class="record-link" href="/products/<%= product._id %>"><%= product.name %></a><span class="cell-subtitle"><%= product.sku %></span></div></div></td><td><%= product.category?.name || 'Unavailable' %></td><td><strong class="quantity"><%= number(product.quantity) %></strong><span class="unit-label"><%= product.unit %></span></td><td class="tabular"><%= money(product.costCentavos) %></td><td><span class="status-badge <%= status === 'In stock' ? 'healthy' : status === 'Low stock' ? 'low' : 'out' %>"><%= status %></span></td><td class="text-end"><a href="/products/<%= product._id %>/edit" class="icon-button" aria-label="Edit <%= product.name %>" title="Edit product"><%- include('icon', {name:'edit'}) %></a></td></tr><% }); %>
-<% if (!products.length) { %><tr><td colspan="6"><div class="empty-state"><%- include('icon', {name:'box'}) %><h3>No products here yet</h3><p>Add a product or adjust your search filters.</p><a href="/products/new" class="btn btn-primary">Add product</a></div></td></tr><% } %>
-</tbody></table></div>
+<div class="table-responsive">
+  <table class="table inventory-table">
+    <thead>
+      <tr>
+        <th>Product</th>
+        <th>Category</th>
+        <th>Stock on hand</th>
+        <th>Unit cost</th>
+        <th>Status</th>
+        <th><span class="visually-hidden">Actions</span></th>
+      </tr>
+    </thead>
+    <tbody>
+      <%
+        products.forEach((product) => {
+          const status = stockStatus(product);
+      %>
+        <tr>
+          <td>
+            <div class="product-cell">
+              <span class="product-avatar"><%- include('icon', { name: 'box' }) %></span>
+              <div>
+                <a class="record-link" href="/products/<%= product._id %>"><%= product.name %></a>
+                <span class="cell-subtitle"><%= product.sku %></span>
+              </div>
+            </div>
+          </td>
+          <td><%= product.category?.name || 'Unavailable' %></td>
+          <td>
+            <strong class="quantity"><%= number(product.quantity) %></strong>
+            <span class="unit-label"><%= product.unit %></span>
+          </td>
+          <td class="tabular"><%= money(product.costCentavos) %></td>
+          <td>
+            <span
+              class="status-badge <%= status === 'In stock' ? 'healthy' : status === 'Low stock' ? 'low' : 'out' %>"
+            >
+              <%= status %>
+            </span>
+          </td>
+          <td class="text-end">
+            <a
+              href="/products/<%= product._id %>/edit"
+              class="icon-button"
+              aria-label="Edit <%= product.name %>"
+              title="Edit product"
+            >
+              <%- include('icon', { name: 'edit' }) %>
+            </a>
+          </td>
+        </tr>
+      <% }); %>
+      <% if (!products.length) { %>
+        <tr>
+          <td colspan="6">
+            <div class="empty-state">
+              <%- include('icon', { name: 'box' }) %>
+              <h3>No products here yet</h3>
+              <p>Add a product or adjust your search filters.</p>
+              <a href="/products/new" class="btn btn-primary">Add product</a>
+            </div>
+          </td>
+        </tr>
+      <% } %>
+    </tbody>
+  </table>
+</div>

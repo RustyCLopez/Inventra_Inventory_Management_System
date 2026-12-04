@@ -1,1 +1,25 @@
-<div class="table-footer"><span><%= total ? `Showing ${(page - 1) * 10 + 1}–${Math.min(page * 10, total)} of ${number(total)}` : 'No records to display' %></span><% if (pages > 1) { %><nav aria-label="Page navigation" class="pagination-controls"><% if (page > 1) { %><a href="<%= pageLink(page - 1) %>" class="btn btn-sm btn-outline-secondary">Previous</a><% } %><span>Page <%= page %> of <%= pages %></span><% if (page < pages) { %><a href="<%= pageLink(page + 1) %>" class="btn btn-sm btn-outline-secondary">Next</a><% } %></nav><% } %></div>
+<div class="table-footer">
+  <span>
+    <%=
+      total
+        ? `Showing ${(page - 1) * 10 + 1}–${Math.min(page * 10, total)} of ${number(total)}`
+        : 'No records to display'
+    %>
+  </span>
+  <% if (pages > 1) { %>
+    <nav aria-label="Page navigation" class="pagination-controls">
+      <% if (page > 1) { %>
+        <a href="<%= pageLink(page - 1) %>" class="btn btn-sm btn-outline-secondary">Previous</a>
+      <% } %>
+      <span>
+        Page
+        <%= page %>
+        of
+        <%= pages %>
+      </span>
+      <% if (page < pages) { %>
+        <a href="<%= pageLink(page + 1) %>" class="btn btn-sm btn-outline-secondary">Next</a>
+      <% } %>
+    </nav>
+  <% } %>
+</div>

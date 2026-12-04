@@ -1,3 +1,124 @@
-<%- include('../partials/start', {subtitle:'Update your stock with a clear record of what changed and why.', actions:[{href:'/movements',label:'Back to history',secondary:true}]}) %>
-<div class="form-layout"><section class="panel form-panel"><div class="panel-heading"><div><h2>Movement details</h2><p>Fields marked with * are required.</p></div><%- include('../partials/icon', {name:'activity'}) %></div><div class="panel-body"><% if(error) { %><div class="alert alert-danger" role="alert"><%= error %></div><% } %><% if(!products.length) { %><div class="alert alert-warning">Add a <a href="/products/new">product</a> before recording stock movements.</div><% } %><form action="/movements" method="post"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><input type="hidden" name="requestId" value="<%= movement.requestId %>"><div class="row g-4"><div class="col-12"><label class="form-label" for="product">Product *</label><select class="form-select" id="product" name="product" required><option value="">Choose a product</option><% products.forEach(product => { %><option value="<%= product._id %>" <%= String(movement.product) === String(product._id) ? 'selected' : '' %>><%= product.name %> (<%= product.sku %>) — <%= product.quantity %> <%= product.unit %> available</option><% }); %></select></div><div class="col-md-6"><label class="form-label" for="type">Movement type *</label><select class="form-select" name="type" id="type" required><option value="in" <%= movement.type === 'in' ? 'selected' : '' %>>Stock in — receive inventory</option><option value="out" <%= movement.type === 'out' ? 'selected' : '' %>>Stock out — issue inventory</option><% if(currentUser.role === 'admin') { %><option value="adjustment" <%= movement.type === 'adjustment' ? 'selected' : '' %>>Adjustment — correct a balance</option><% } %></select></div><div class="col-md-6"><label class="form-label" for="quantity">Quantity *</label><input class="form-control" id="quantity" name="quantity" type="number" required step="1" min="<%= movement.type === 'adjustment' ? -1000000 : 1 %>" max="1000000" value="<%= movement.quantity || '' %>" placeholder="e.g. 10" data-movement-quantity><div class="form-text" id="quantity-help">Use a positive whole number for stock in or out.</div></div><div class="col-12"><label class="form-label" for="reference">Reference number</label><input class="form-control" id="reference" name="reference" maxlength="80" value="<%= movement.reference || '' %>" placeholder="e.g. PO-2026-013"></div><div class="col-12"><label class="form-label" for="reason">Reason *</label><textarea class="form-control" id="reason" name="reason" required rows="4" maxlength="300" placeholder="e.g. Received order from supplier"><%= movement.reason || '' %></textarea></div></div><div class="form-actions"><a class="btn btn-outline-secondary" href="/movements">Cancel</a><button class="btn btn-primary" <%= !products.length ? 'disabled' : '' %>><%- include('../partials/icon', {name:'check'}) %>Record movement</button></div></form></div></section><aside class="form-aside"><span class="aside-icon"><%- include('../partials/icon', {name:'activity'}) %></span><h3>Stock in</h3><p>Add units received from a supplier, return, or opening balance.</p><h3>Stock out</h3><p>Remove units issued or sold. You can only issue stock that is available.</p><% if(currentUser.role === 'admin') { %><hr><h3>Adjustment</h3><p>Enter the change in units, such as +5 or −2, rather than the final balance. Include a reason for the correction.</p><% } %><hr><p>Movements are permanent. Record a correcting movement if you make a mistake.</p></aside></div>
+<%-
+  include('../partials/start', {
+    subtitle: 'Update your stock with a clear record of what changed and why.',
+    actions: [{ href: '/movements', label: 'Back to history', secondary: true }],
+  })
+%>
+<div class="form-layout">
+  <section class="panel form-panel">
+    <div class="panel-heading">
+      <div>
+        <h2>Movement details</h2>
+        <p>Fields marked with * are required.</p>
+      </div>
+      <%- include('../partials/icon', { name: 'activity' }) %>
+    </div>
+    <div class="panel-body">
+      <% if (error) { %>
+        <div class="alert alert-danger" role="alert"><%= error %></div>
+      <% } %>
+      <% if (!products.length) { %>
+        <div class="alert alert-warning">
+          Add a
+          <a href="/products/new">product</a>
+          before recording stock movements.
+        </div>
+      <% } %>
+      <form action="/movements" method="post">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+        <input type="hidden" name="requestId" value="<%= movement.requestId %>" />
+        <div class="row g-4">
+          <div class="col-12">
+            <label class="form-label" for="product">Product *</label>
+            <select class="form-select" id="product" name="product" required>
+              <option value="">Choose a product</option>
+              <% products.forEach((product) => { %>
+                <option
+                  value="<%= product._id %>"
+                  <%= String(movement.product) === String(product._id) ? 'selected' : '' %>
+                ><%= product.name %> (<%= product.sku %>) — <%= product.quantity %> <%= product.unit %> available</option>
+              <% }); %>
+            </select>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label" for="type">Movement type *</label>
+            <select class="form-select" name="type" id="type" required>
+              <option value="in" <%= movement.type === 'in' ? 'selected' : '' %>>Stock in — receive inventory</option>
+              <option value="out" <%= movement.type === 'out' ? 'selected' : '' %>>Stock out — issue inventory</option>
+              <% if (currentUser.role === 'admin') { %>
+                <option value="adjustment" <%= movement.type === 'adjustment' ? 'selected' : '' %>>Adjustment — correct a balance</option>
+              <% } %>
+            </select>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label" for="quantity">Quantity *</label>
+            <input
+              class="form-control"
+              id="quantity"
+              name="quantity"
+              type="number"
+              required
+              step="1"
+              min="<%= movement.type === 'adjustment' ? -1000000 : 1 %>"
+              max="1000000"
+              value="<%= movement.quantity || '' %>"
+              placeholder="e.g. 10"
+              data-movement-quantity
+            />
+            <div class="form-text" id="quantity-help">
+              Use a positive whole number for stock in or out.
+            </div>
+          </div>
+          <div class="col-12">
+            <label class="form-label" for="reference">Reference number</label>
+            <input
+              class="form-control"
+              id="reference"
+              name="reference"
+              maxlength="80"
+              value="<%= movement.reference || '' %>"
+              placeholder="e.g. PO-2026-013"
+            />
+          </div>
+          <div class="col-12">
+            <label class="form-label" for="reason">Reason *</label>
+            <textarea
+              class="form-control"
+              id="reason"
+              name="reason"
+              required
+              rows="4"
+              maxlength="300"
+              placeholder="e.g. Received order from supplier"
+            ><%= movement.reason || '' %></textarea>
+          </div>
+        </div>
+        <div class="form-actions">
+          <a class="btn btn-outline-secondary" href="/movements">Cancel</a>
+          <button class="btn btn-primary" <%= !products.length ? 'disabled' : '' %>>
+            <%- include('../partials/icon', { name: 'check' }) %>
+            Record movement
+          </button>
+        </div>
+      </form>
+    </div>
+  </section>
+  <aside class="form-aside">
+    <span class="aside-icon"><%- include('../partials/icon', { name: 'activity' }) %></span>
+    <h3>Stock in</h3>
+    <p>Add units received from a supplier, return, or opening balance.</p>
+    <h3>Stock out</h3>
+    <p>Remove units issued or sold. You can only issue stock that is available.</p>
+    <% if (currentUser.role === 'admin') { %>
+      <hr />
+      <h3>Adjustment</h3>
+      <p>
+        Enter the change in units, such as +5 or −2, rather than the final balance. Include a reason
+        for the correction.
+      </p>
+    <% } %>
+    <hr />
+    <p>Movements are permanent. Record a correcting movement if you make a mistake.</p>
+  </aside>
+</div>
 <%- include('../partials/end') %>

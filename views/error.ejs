@@ -1,4 +1,25 @@
 <% const signedIn = typeof currentUser !== 'undefined' && currentUser; %>
-<% if(signedIn) { %><%- include('partials/start', {subtitle:'Let’s get you back to your workspace.'}) %><% } else { %><%- include('partials/head', {auth:true}) %><main id="main-content" class="standalone-error"><% } %>
-<section class="error-content"><span class="error-code"><%= status %></span><h2><%= title %></h2><p><%= message %></p><div class="error-actions"><button class="btn btn-outline-secondary" type="button" data-go-back>Go back</button><a href="<%= signedIn ? '/dashboard' : '/login' %>" class="btn btn-primary"><%= signedIn ? 'Go to overview' : 'Go to sign in' %></a></div></section>
-<% if(signedIn) { %><%- include('partials/end') %><% } else { %></main></body></html><% } %>
+<% if (signedIn) { %>
+  <%- include('partials/start', { subtitle: 'Let’s get you back to your workspace.' }) %>
+<% } else { %>
+  <%- include('partials/head', { auth: true }) %>
+  <main id="main-content" class="standalone-error">
+  <% } %>
+  <section class="error-content">
+    <span class="error-code"><%= status %></span>
+    <h2><%= title %></h2>
+    <p><%= message %></p>
+    <div class="error-actions">
+      <button class="btn btn-outline-secondary" type="button" data-go-back>Go back</button>
+      <a href="<%= signedIn ? '/dashboard' : '/login' %>" class="btn btn-primary">
+        <%= signedIn ? 'Go to overview' : 'Go to sign in' %>
+      </a>
+    </div>
+  </section>
+  <% if (signedIn) { %>
+    <%- include('partials/end') %>
+  <% } else { %>
+  </main>
+  </body>
+  </html>
+<% } %>

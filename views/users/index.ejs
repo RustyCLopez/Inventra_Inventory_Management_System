@@ -1,4 +1,77 @@
-<%- include('../partials/start', {subtitle:'The right access for every member of your inventory team.', actions:[{href:'/users/new',label:'Add team member',icon:'plus'}]}) %>
-<div class="permission-summary"><div><span class="role-pill">Admin</span><p>Full catalog access, deletion, adjustments, private supplier notes, and team management.</p></div><div><span class="role-pill staff-pill">Staff</span><p>Create and edit catalog records. Receive and issue stock. View inventory and movement history.</p></div></div>
-<section class="panel"><div class="list-heading"><h2>Team members <span class="count-badge"><%= users.length %></span></h2></div><div class="table-responsive"><table class="table inventory-table"><thead><tr><th>Team member</th><th>Email address</th><th>Role</th><th>Status</th><th>Added</th><th><span class="visually-hidden">Actions</span></th></tr></thead><tbody><% users.forEach(account => { %><tr><td><div class="product-cell"><span class="avatar"><%= account.name.charAt(0).toUpperCase() %></span><strong><%= account.name %></strong><% if(String(account._id) === String(currentUser._id)) { %><span class="subtle-label">You</span><% } %></div></td><td><%= account.email %></td><td><span class="role-pill <%= account.role === 'staff' ? 'staff-pill' : '' %>"><%= account.role === 'admin' ? 'Administrator' : 'Staff' %></span></td><td><span class="status-badge <%= account.active ? 'healthy' : 'out' %>"><%= account.active ? 'Active' : 'Inactive' %></span></td><td><%= date(account.createdAt) %></td><td class="text-end"><a class="icon-button" href="/users/<%= account._id %>/edit" aria-label="Edit <%= account.name %>"><%- include('../partials/icon', {name:'edit'}) %></a></td></tr><% }); %></tbody></table></div></section>
+<%-
+  include('../partials/start', {
+    subtitle: 'The right access for every member of your inventory team.',
+    actions: [{ href: '/users/new', label: 'Add team member', icon: 'plus' }],
+  })
+%>
+<div class="permission-summary">
+  <div>
+    <span class="role-pill">Admin</span>
+    <p>Full catalog access, deletion, adjustments, private supplier notes, and team management.</p>
+  </div>
+  <div>
+    <span class="role-pill staff-pill">Staff</span>
+    <p>
+      Create and edit catalog records. Receive and issue stock. View inventory and movement history.
+    </p>
+  </div>
+</div>
+<section class="panel">
+  <div class="list-heading">
+    <h2>
+      Team members
+      <span class="count-badge"><%= users.length %></span>
+    </h2>
+  </div>
+  <div class="table-responsive">
+    <table class="table inventory-table">
+      <thead>
+        <tr>
+          <th>Team member</th>
+          <th>Email address</th>
+          <th>Role</th>
+          <th>Status</th>
+          <th>Added</th>
+          <th><span class="visually-hidden">Actions</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        <% users.forEach((account) => { %>
+          <tr>
+            <td>
+              <div class="product-cell">
+                <span class="avatar"><%= account.name.charAt(0).toUpperCase() %></span>
+                <strong><%= account.name %></strong>
+                <% if (String(account._id) === String(currentUser._id)) { %>
+                  <span class="subtle-label">You</span>
+                <% } %>
+              </div>
+            </td>
+            <td><%= account.email %></td>
+            <td>
+              <span class="role-pill <%= account.role === 'staff' ? 'staff-pill' : '' %>">
+                <%= account.role === 'admin' ? 'Administrator' : 'Staff' %>
+              </span>
+            </td>
+            <td>
+              <span class="status-badge <%= account.active ? 'healthy' : 'out' %>">
+                <%= account.active ? 'Active' : 'Inactive' %>
+              </span>
+            </td>
+            <td><%= date(account.createdAt) %></td>
+            <td class="text-end">
+              <a
+                class="icon-button"
+                href="/users/<%= account._id %>/edit"
+                aria-label="Edit <%= account.name %>"
+              >
+                <%- include('../partials/icon', { name: 'edit' }) %>
+              </a>
+            </td>
+          </tr>
+        <% }); %>
+      </tbody>
+    </table>
+  </div>
+</section>
 <%- include('../partials/end') %>

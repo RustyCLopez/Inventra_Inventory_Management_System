@@ -134,6 +134,17 @@ The classroom login limiter is per running function instance. For a public produ
 
 ## Verification
 
+### Keep EJS templates readable
+
+```powershell
+npm run format:views
+npm run format:views:check
+```
+
+The formatter uses two-space indentation, expands embedded JavaScript, and handles layout tags split across partials. It preserves whitespace-sensitive form values and adjacent output expressions.
+
+### Application checks
+
 ```powershell
 npm run check
 npm test

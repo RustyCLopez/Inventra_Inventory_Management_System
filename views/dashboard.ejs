@@ -1,16 +1,183 @@
-<%- include('partials/start', {subtitle:'A clear view of what’s on your shelves and what needs your attention.', eyebrow:`WELCOME BACK, ${currentUser.name.split(' ')[0].toUpperCase()}`, actions:[{href:'/movements/new',label:'Record movement',icon:'activity',secondary:true},{href:'/products/new',label:'Add product',icon:'plus'}]}) %>
+<%-
+  include('partials/start', {
+    subtitle: 'A clear view of what’s on your shelves and what needs your attention.',
+    eyebrow: `WELCOME BACK, ${currentUser.name.split(' ')[0].toUpperCase()}`,
+    actions: [
+      { href: '/movements/new', label: 'Record movement', icon: 'activity', secondary: true },
+      { href: '/products/new', label: 'Add product', icon: 'plus' },
+    ],
+  })
+%>
 <div class="stats-grid">
-  <article class="stat-card"><div class="stat-top"><span>Total products</span><span class="stat-icon"><%- include('partials/icon', {name:'box'}) %></span></div><strong><%= number(stats.products) %></strong><p>Across <%= categories %> categories</p></article>
-  <article class="stat-card"><div class="stat-top"><span>Inventory value</span><span class="stat-icon"><%- include('partials/icon', {name:'wallet'}) %></span></div><strong class="stat-money"><%= money(stats.value) %></strong><p><%= number(stats.units) %> units on hand, at unit cost</p></article>
-  <article class="stat-card"><div class="stat-top"><span>Low stock alerts</span><span class="stat-icon stat-icon-warm"><%- include('partials/icon', {name:'alert'}) %></span></div><strong><%= number(stats.low) %><span class="stat-unit">products</span></strong><p><a href="/products?status=low">Review low stock</a><span class="stat-separator">·</span><a href="/products?status=out">Out of stock</a></p></article>
-  <article class="stat-card"><div class="stat-top"><span>Movements today</span><span class="stat-icon"><%- include('partials/icon', {name:'activity'}) %></span></div><strong><%= number(movementsToday) %></strong><p><%= suppliers %> suppliers in your network</p></article>
+  <article class="stat-card">
+    <div class="stat-top">
+      <span>Total products</span>
+      <span class="stat-icon"><%- include('partials/icon', { name: 'box' }) %></span>
+    </div>
+    <strong><%= number(stats.products) %></strong>
+    <p>
+      Across
+      <%= categories %>
+      categories
+    </p>
+  </article>
+  <article class="stat-card">
+    <div class="stat-top">
+      <span>Inventory value</span>
+      <span class="stat-icon"><%- include('partials/icon', { name: 'wallet' }) %></span>
+    </div>
+    <strong class="stat-money"><%= money(stats.value) %></strong>
+    <p>
+      <%= number(stats.units) %>
+      units on hand, at unit cost
+    </p>
+  </article>
+  <article class="stat-card">
+    <div class="stat-top">
+      <span>Low stock alerts</span>
+      <span class="stat-icon stat-icon-warm">
+        <%- include('partials/icon', { name: 'alert' }) %>
+      </span>
+    </div>
+    <strong>
+      <%= number(stats.low) %>
+      <span class="stat-unit">products</span>
+    </strong>
+    <p>
+      <a href="/products?status=low">Review low stock</a>
+      <span class="stat-separator">·</span>
+      <a href="/products?status=out">Out of stock</a>
+    </p>
+  </article>
+  <article class="stat-card">
+    <div class="stat-top">
+      <span>Movements today</span>
+      <span class="stat-icon"><%- include('partials/icon', { name: 'activity' }) %></span>
+    </div>
+    <strong><%= number(movementsToday) %></strong>
+    <p>
+      <%= suppliers %>
+      suppliers in your network
+    </p>
+  </article>
 </div>
-<div class="dashboard-middle"><section class="panel activity-panel"><div class="panel-heading"><div><h2>Stock activity</h2><p>Units received and issued over the last 7 days</p></div><span class="subtle-label">Last 7 days</span></div><div class="chart-legend"><span><i class="legend-in"></i>Stock in</span><span><i class="legend-out"></i>Stock out</span></div>
-  <% const max = Math.max(10, ...chart.flatMap(day => [day.in, day.out])); const top = Math.ceil(max / 10) * 10; %>
-  <svg class="activity-chart" viewBox="0 0 640 224" role="img" aria-labelledby="chart-title chart-description"><title id="chart-title">Stock in and stock out during the last seven days</title><desc id="chart-description"><%= chart.map(day => `${day.label}: ${day.in} received, ${day.out} issued`).join('; ') %></desc>
-    <% [0,1,2,3].forEach(tick => { const y = 20 + tick * 52; %><line x1="48" x2="624" y1="<%= y %>" y2="<%= y %>" stroke="#e9edea" stroke-dasharray="4 4"/><text x="36" y="<%= y + 4 %>" text-anchor="end" class="chart-label"><%= Math.round(top * (3-tick)/3) %></text><% }); %>
-    <% chart.forEach((day,index) => { const x = 73 + index * 80; const inHeight = day.in / top * 156; const outHeight = day.out / top * 156; %><rect x="<%= x %>" y="<%= 176-inHeight %>" width="20" height="<%= inHeight %>" rx="4" fill="#245c49"/><rect x="<%= x+25 %>" y="<%= 176-outHeight %>" width="20" height="<%= outHeight %>" rx="4" fill="#c9e3bd"/><text x="<%= x+22 %>" y="207" text-anchor="middle" class="chart-label"><%= day.label %></text><% }); %>
-  </svg>
-</section><section class="panel attention-panel"><div class="panel-heading"><div><h2>Needs attention <span class="count-badge"><%= stats.low %></span></h2><p>At or below the reorder level</p></div><%- include('partials/icon', {name:'alert'}) %></div><div class="attention-list"><% lowStock.forEach(product => { %><a class="attention-item" href="/products/<%= product._id %>"><span class="product-avatar small"><%- include('partials/icon', {name:'box'}) %></span><div><strong><%= product.name %></strong><span><%= product.sku %></span></div><span class="attention-stock <%= product.quantity === 0 ? 'zero' : '' %>"><strong><%= product.quantity %></strong><small><%= product.unit %> left</small></span></a><% }); %><% if (!lowStock.length) { %><div class="empty-state compact"><%- include('partials/icon', {name:'check'}) %><h3>Stock looks healthy</h3><p>No products need replenishment.</p></div><% } %></div><div class="panel-bottom"><a href="/products?sort=quantity">View stock levels</a></div></section></div>
-<section class="panel"><div class="panel-heading"><div><h2>Recent movements</h2><p>Your latest inventory updates, all in one place</p></div><a href="/movements" class="btn btn-sm btn-outline-secondary">View all movements</a></div><%- include('partials/movement-table', {movements:recent}) %></section>
+<div class="dashboard-middle">
+  <section class="panel activity-panel">
+    <div class="panel-heading">
+      <div>
+        <h2>Stock activity</h2>
+        <p>Units received and issued over the last 7 days</p>
+      </div>
+      <span class="subtle-label">Last 7 days</span>
+    </div>
+    <div class="chart-legend">
+      <span>
+        <i class="legend-in"></i>
+        Stock in
+      </span>
+      <span>
+        <i class="legend-out"></i>
+        Stock out
+      </span>
+    </div>
+    <%
+      const max = Math.max(10, ...chart.flatMap((day) => [day.in, day.out]));
+      const top = Math.ceil(max / 10) * 10;
+    %>
+    <svg
+      class="activity-chart"
+      viewBox="0 0 640 224"
+      role="img"
+      aria-labelledby="chart-title chart-description"
+    >
+      <title id="chart-title">Stock in and stock out during the last seven days</title>
+      <desc id="chart-description">
+        <%= chart.map((day) => `${day.label}: ${day.in} received, ${day.out} issued`).join('; ') %>
+      </desc>
+      <%
+        [0, 1, 2, 3].forEach((tick) => {
+          const y = 20 + tick * 52;
+      %>
+        <line x1="48" x2="624" y1="<%= y %>" y2="<%= y %>" stroke="#e9edea" stroke-dasharray="4 4" />
+        <text x="36" y="<%= y + 4 %>" text-anchor="end" class="chart-label">
+          <%= Math.round((top * (3 - tick)) / 3) %>
+        </text>
+      <% }); %>
+      <%
+        chart.forEach((day, index) => {
+          const x = 73 + index * 80;
+          const inHeight = (day.in / top) * 156;
+          const outHeight = (day.out / top) * 156;
+      %>
+        <rect
+          x="<%= x %>"
+          y="<%= 176 - inHeight %>"
+          width="20"
+          height="<%= inHeight %>"
+          rx="4"
+          fill="#245c49"
+        />
+        <rect
+          x="<%= x + 25 %>"
+          y="<%= 176 - outHeight %>"
+          width="20"
+          height="<%= outHeight %>"
+          rx="4"
+          fill="#c9e3bd"
+        />
+        <text x="<%= x + 22 %>" y="207" text-anchor="middle" class="chart-label">
+          <%= day.label %>
+        </text>
+      <% }); %>
+    </svg>
+  </section>
+  <section class="panel attention-panel">
+    <div class="panel-heading">
+      <div>
+        <h2>
+          Needs attention
+          <span class="count-badge"><%= stats.low %></span>
+        </h2>
+        <p>At or below the reorder level</p>
+      </div>
+      <%- include('partials/icon', { name: 'alert' }) %>
+    </div>
+    <div class="attention-list">
+      <% lowStock.forEach((product) => { %>
+        <a class="attention-item" href="/products/<%= product._id %>">
+          <span class="product-avatar small"><%- include('partials/icon', { name: 'box' }) %></span>
+          <div>
+            <strong><%= product.name %></strong>
+            <span><%= product.sku %></span>
+          </div>
+          <span class="attention-stock <%= product.quantity === 0 ? 'zero' : '' %>">
+            <strong><%= product.quantity %></strong>
+            <small>
+              <%= product.unit %>
+              left
+            </small>
+          </span>
+        </a>
+      <% }); %>
+      <% if (!lowStock.length) { %>
+        <div class="empty-state compact">
+          <%- include('partials/icon', { name: 'check' }) %>
+          <h3>Stock looks healthy</h3>
+          <p>No products need replenishment.</p>
+        </div>
+      <% } %>
+    </div>
+    <div class="panel-bottom"><a href="/products?sort=quantity">View stock levels</a></div>
+  </section>
+</div>
+<section class="panel">
+  <div class="panel-heading">
+    <div>
+      <h2>Recent movements</h2>
+      <p>Your latest inventory updates, all in one place</p>
+    </div>
+    <a href="/movements" class="btn btn-sm btn-outline-secondary">View all movements</a>
+  </div>
+  <%- include('partials/movement-table', { movements: recent }) %>
+</section>
 <%- include('partials/end') %>

@@ -1,5 +1,134 @@
-<%- include('../partials/start', {subtitle:product.sku, actions:[{href:'/products',label:'Back to products',secondary:true},{href:`/products/${product._id}/edit`,label:'Edit product',icon:'edit',secondary:true},{href:`/movements/new?product=${product._id}`,label:'Record movement',icon:'activity'}]}) %>
-<div class="detail-grid"><section class="panel"><div class="panel-heading"><h2>Product details</h2><span class="status-badge <%= product.quantity === 0 ? 'out' : product.quantity <= product.reorderLevel ? 'low' : 'healthy' %>"><%= stockStatus(product) %></span></div><div class="panel-body"><dl class="details-list"><div><dt>Category</dt><dd><% if (product.category) { %><a href="/categories/<%= product.category._id %>"><%= product.category.name %></a><% } else { %>Unavailable<% } %></dd></div><div><dt>Supplier</dt><dd><% if (product.supplier) { %><a href="/suppliers/<%= product.supplier._id %>"><%= product.supplier.name %></a><% } else { %>Unavailable<% } %></dd></div><div><dt>Unit cost</dt><dd><%= money(product.costCentavos) %></dd></div><div><dt>Reorder level</dt><dd><%= number(product.reorderLevel) %> <%= product.unit %></dd></div><div><dt>Added</dt><dd><%= date(product.createdAt) %></dd></div><div><dt>Last updated</dt><dd><%= dateTime(product.updatedAt) %></dd></div></dl><div class="description-block"><h3>Description</h3><p><%= product.description || 'No description added.' %></p></div></div></section><section class="panel balance-panel"><span class="stat-icon"><%- include('../partials/icon', {name:'box'}) %></span><span class="balance-label">Current stock on hand</span><strong class="balance-value"><%= number(product.quantity) %><small><%= product.unit %></small></strong><div class="balance-total"><span>Total stock value</span><strong><%= money(product.quantity * product.costCentavos) %></strong></div><p>Stock changes are recorded in the movement history below.</p></section></div>
-<section class="panel mt-4"><div class="panel-heading"><div><h2>Movement history <span class="count-badge"><%= movementCount %></span></h2><p>Latest 10 movements for this product</p></div><a class="btn btn-sm btn-outline-secondary" href="/movements?product=<%= product._id %>">View full history</a></div><%- include('../partials/movement-table', {showProduct:false}) %></section>
-<% if (currentUser.role === 'admin') { %><section class="danger-zone"><div><h3>Delete product</h3><p><%= movementCount || product.quantity ? 'Products with stock or movement history are retained for the audit trail.' : 'Permanently remove this unused product from the catalog.' %></p></div><form method="post" action="/products/<%= product._id %>/delete" data-confirm="Delete this product? This action cannot be undone."><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="btn btn-outline-danger" <%= movementCount || product.quantity ? 'disabled' : '' %>>Delete product</button></form></section><% } %>
+<%-
+  include('../partials/start', {
+    subtitle: product.sku,
+    actions: [
+      { href: '/products', label: 'Back to products', secondary: true },
+      {
+        href: `/products/${product._id}/edit`,
+        label: 'Edit product',
+        icon: 'edit',
+        secondary: true,
+      },
+      {
+        href: `/movements/new?product=${product._id}`,
+        label: 'Record movement',
+        icon: 'activity',
+      },
+    ],
+  })
+%>
+<div class="detail-grid">
+  <section class="panel">
+    <div class="panel-heading">
+      <h2>Product details</h2>
+      <span
+        class="status-badge <%=
+  product.quantity === 0
+    ? 'out'
+    : product.quantity <= product.reorderLevel
+      ? 'low'
+      : 'healthy'
+%>"
+      >
+        <%= stockStatus(product) %>
+      </span>
+    </div>
+    <div class="panel-body">
+      <dl class="details-list">
+        <div>
+          <dt>Category</dt>
+          <dd>
+            <% if (product.category) { %>
+              <a href="/categories/<%= product.category._id %>"><%= product.category.name %></a>
+            <% } else { %>
+              Unavailable
+            <% } %>
+          </dd>
+        </div>
+        <div>
+          <dt>Supplier</dt>
+          <dd>
+            <% if (product.supplier) { %>
+              <a href="/suppliers/<%= product.supplier._id %>"><%= product.supplier.name %></a>
+            <% } else { %>
+              Unavailable
+            <% } %>
+          </dd>
+        </div>
+        <div>
+          <dt>Unit cost</dt>
+          <dd><%= money(product.costCentavos) %></dd>
+        </div>
+        <div>
+          <dt>Reorder level</dt>
+          <dd>
+            <%= number(product.reorderLevel) %>
+            <%= product.unit %>
+          </dd>
+        </div>
+        <div>
+          <dt>Added</dt>
+          <dd><%= date(product.createdAt) %></dd>
+        </div>
+        <div>
+          <dt>Last updated</dt>
+          <dd><%= dateTime(product.updatedAt) %></dd>
+        </div>
+      </dl>
+      <div class="description-block">
+        <h3>Description</h3>
+        <p><%= product.description || 'No description added.' %></p>
+      </div>
+    </div>
+  </section>
+  <section class="panel balance-panel">
+    <span class="stat-icon"><%- include('../partials/icon', { name: 'box' }) %></span>
+    <span class="balance-label">Current stock on hand</span>
+    <strong class="balance-value">
+      <%= number(product.quantity) %>
+      <small><%= product.unit %></small>
+    </strong>
+    <div class="balance-total">
+      <span>Total stock value</span>
+      <strong><%= money(product.quantity * product.costCentavos) %></strong>
+    </div>
+    <p>Stock changes are recorded in the movement history below.</p>
+  </section>
+</div>
+<section class="panel mt-4">
+  <div class="panel-heading">
+    <div>
+      <h2>
+        Movement history
+        <span class="count-badge"><%= movementCount %></span>
+      </h2>
+      <p>Latest 10 movements for this product</p>
+    </div>
+    <a class="btn btn-sm btn-outline-secondary" href="/movements?product=<%= product._id %>">
+      View full history
+    </a>
+  </div>
+  <%- include('../partials/movement-table', { showProduct: false }) %>
+</section>
+<% if (currentUser.role === 'admin') { %>
+  <section class="danger-zone">
+    <div>
+      <h3>Delete product</h3>
+      <p><%= movementCount || product.quantity ? 'Products with stock or movement history are retained for the audit trail.' : 'Permanently remove this unused product from the catalog.' %></p>
+    </div>
+    <form
+      method="post"
+      action="/products/<%= product._id %>/delete"
+      data-confirm="Delete this product? This action cannot be undone."
+    >
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+      <button
+        class="btn btn-outline-danger"
+        <%= movementCount || product.quantity ? 'disabled' : '' %>
+      >
+        Delete product
+      </button>
+    </form>
+  </section>
+<% } %>
 <%- include('../partials/end') %>
