@@ -10,7 +10,9 @@ function initialize() {
       await connectDatabase(config.mongoUri);
       await initializeModels();
       await bootstrapAdministrator();
-      return createApp(config);
+      const app = createApp(config);
+      await app.locals.sessionStore.collectionP;
+      return app;
     })().catch((error) => {
       ready = undefined;
       throw error;

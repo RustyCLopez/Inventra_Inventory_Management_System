@@ -2,6 +2,9 @@ const { test, before, after } = require('node:test');
 const assert = require('node:assert/strict');
 const path = require('node:path');
 const crypto = require('node:crypto');
+const { execFile } = require('node:child_process');
+const { once } = require('node:events');
+const net = require('node:net');
 const mongoose = require('mongoose');
 const bcrypt = require('bcryptjs');
 const request = require('supertest');
@@ -465,4 +468,37 @@ test('Vercel handler initializes once and serves the same EJS app across warm in
   const response = await request(handler).get('/login').expect(200);
   assert.ok(response.text.includes('Inventra'));
   await request(handler).get('/health').expect(200).expect({ status: 'ok' });
+});
+
+test('CLI startup reports an occupied port and closes MongoDB without a session-store race', async (t) => {
+  const occupied = net.createServer();
+  occupied.listen(0, '127.0.0.1');
+  await once(occupied, 'listening');
+  t.after(() => new Promise((resolve) => occupied.close(resolve)));
+  const port = occupied.address().port;
+  const result = await new Promise((resolve) => {
+    execFile(
+      process.execPath,
+      [path.join(__dirname, '..', 'server.js')],
+      {
+        cwd: path.join(__dirname, '..'),
+        env: {
+          ...process.env,
+          PORT: String(port),
+          MONGODB_URI: replica.getUri('inventra_test'),
+          SESSION_SECRET: crypto.randomBytes(48).toString('hex'),
+          ENCRYPTION_KEY: key,
+          NODE_ENV: 'test',
+        },
+        timeout: 15000,
+      },
+      (error, stdout, stderr) => resolve({ code: error?.code || 0, stdout, stderr })
+    );
+  });
+  assert.equal(result.code, 1, result.stderr);
+  assert.equal(result.stdout, '');
+  assert.equal(
+    result.stderr.trim(),
+    `Startup failed: Port ${port} is already in use. Stop the running server or change PORT in .env.`
+  );
 });
