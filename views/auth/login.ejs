@@ -111,31 +111,6 @@
         <button class="btn btn-primary login-submit" type="submit">Sign in to Inventra</button>
       </form>
       <p class="login-help">Need an account? Contact your administrator.</p>
-      <% if (config.showDemoAccounts && !config.production) { %>
-        <div class="demo-accounts">
-          <strong>Explore the local demo</strong>
-          <p>Fictional accounts for your class presentation.</p>
-          <button
-            type="button"
-            class="demo-account"
-            data-demo-email="admin@inventra.test"
-            data-demo-password="Admin@12345"
-          >
-            <span>Administrator</span>
-            <span>Fill credentials</span>
-          </button>
-          <button
-            type="button"
-            class="demo-account"
-            data-demo-email="staff@inventra.test"
-            data-demo-password="Staff@12345"
-          >
-            <span>Staff member</span>
-            <span>Fill credentials</span>
-          </button>
-          <small>Admin: Admin@12345 &nbsp; Staff: Staff@12345</small>
-        </div>
-      <% } %>
     </div>
     <p class="login-footer">Inventra Inventory Management System</p>
   </section>

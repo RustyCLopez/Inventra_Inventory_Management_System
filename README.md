@@ -19,12 +19,12 @@ npm run demo
 
 Open **http://localhost:3000**. The demo starts a local MongoDB replica set, generates an ignored `.env` with random secrets, and adds fictional sample data to an empty demo database. The initial MongoDB binary download needs an internet connection. Subsequent runs reuse the binary in `.cache/mongodb-binaries`.
 
-| Role  | Email                 | Password      |
-| ----- | --------------------- | ------------- |
-| Admin | `admin@inventra.test` | `Admin@12345` |
-| Staff | `staff@inventra.test` | `Staff@12345` |
+| Role  | Email                | Password      |
+| ----- | -------------------- | ------------- |
+| Admin | `admin@inventra.com` | `Admin@12345` |
+| Staff | `staff@inventra.com` | `Staff@12345` |
 
-These accounts belong to the local fictional demo. Production starts with an administrator you configure yourself. Demo credentials are never shown on the production login page.
+These accounts belong to the local fictional demo. Production starts with an administrator you configure yourself. The login page does not display test-account credentials.
 
 Keep the terminal open while testing. Press Ctrl+C to stop the app. Demo records are saved under `.data/mongodb`; starting the demo again preserves existing records. Keep your `.env` encryption key to read previously saved supplier notes.
 
@@ -119,7 +119,6 @@ For a separate development database that needs fictional sample data, run `npm r
 | `ENCRYPTION_KEY`                              | 32 random bytes encoded as exactly 64 hexadecimal characters  |
 | `NODE_ENV`                                    | `development`, `test`, or `production`                        |
 | `PORT`                                        | Local HTTP port; default 3000                                 |
-| `SHOW_DEMO_ACCOUNTS`                          | Optional local demo credential buttons; ignored in production |
 | `ADMIN_NAME`, `ADMIN_EMAIL`, `ADMIN_PASSWORD` | Optional first-user bootstrap settings                        |
 
 Never commit `.env`, database credentials, session secrets, or encryption keys. `.env.example` contains variable names without real secrets. Replacing the encryption key without migrating records makes existing private notes unreadable.

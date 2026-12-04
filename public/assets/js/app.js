@@ -34,13 +34,6 @@ document.querySelectorAll('[data-password-toggle]').forEach((button) =>
     button.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
   })
 );
-document.querySelectorAll('[data-demo-email]').forEach((button) =>
-  button.addEventListener('click', () => {
-    document.getElementById('email').value = button.dataset.demoEmail;
-    document.getElementById('password').value = button.dataset.demoPassword;
-    document.querySelector('.login-submit')?.focus();
-  })
-);
 const movementType = document.getElementById('type');
 const quantityInput = document.querySelector('[data-movement-quantity]');
 if (movementType && quantityInput) {

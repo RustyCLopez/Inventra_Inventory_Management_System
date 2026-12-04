@@ -32,16 +32,15 @@ Huwag muna pindutin ang Deploy kung local testing pa lang ang gusto mo.
 
 Sa project settings, idagdag ang mga sumusunod para sa intended deployment environment:
 
-| Name                 | Value                                                                     |
-| -------------------- | ------------------------------------------------------------------------- |
-| `NODE_ENV`           | `production`                                                              |
-| `MONGODB_URI`        | Ang Atlas connection string na may `/inventra` database name              |
-| `SESSION_SECRET`     | Random value na hindi bababa sa 32 characters                             |
-| `ENCRYPTION_KEY`     | Exactly 64 hexadecimal characters, representing 32 random bytes           |
-| `SHOW_DEMO_ACCOUNTS` | `false`                                                                   |
-| `ADMIN_NAME`         | Pangalan ng unang administrator                                           |
-| `ADMIN_EMAIL`        | Email ng unang administrator                                              |
-| `ADMIN_PASSWORD`     | Sariling password, 10+ characters with uppercase, lowercase, and a number |
+| Name             | Value                                                                     |
+| ---------------- | ------------------------------------------------------------------------- |
+| `NODE_ENV`       | `production`                                                              |
+| `MONGODB_URI`    | Ang Atlas connection string na may `/inventra` database name              |
+| `SESSION_SECRET` | Random value na hindi bababa sa 32 characters                             |
+| `ENCRYPTION_KEY` | Exactly 64 hexadecimal characters, representing 32 random bytes           |
+| `ADMIN_NAME`     | Pangalan ng unang administrator                                           |
+| `ADMIN_EMAIL`    | Email ng unang administrator                                              |
+| `ADMIN_PASSWORD` | Sariling password, 10+ characters with uppercase, lowercase, and a number |
 
 Use separate secrets and a separate database for Preview deployments if you enable them. Para makagawa ng dalawang bagong random values sa sarili mong terminal:
 

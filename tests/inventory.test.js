@@ -84,7 +84,6 @@ before(
       production: false,
       sessionSecret: crypto.randomBytes(48).toString('hex'),
       encryptionKey: key,
-      showDemoAccounts: false,
     });
     admin = request.agent(app);
     staff = request.agent(app);
@@ -437,7 +436,6 @@ test('production cookies are secure and dynamic responses are never cached', asy
     production: true,
     sessionSecret: crypto.randomBytes(48).toString('hex'),
     encryptionKey: key,
-    showDemoAccounts: true,
   });
   const page = await request(production)
     .get('/login')

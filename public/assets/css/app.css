@@ -1514,48 +1514,6 @@ h3 {
   color: #b5bfaa;
   margin: 15px 0 0;
 }
-.demo-accounts {
-  margin-top: 35px;
-  background: #f7f9f3;
-  border: 1px solid #e9efe0;
-  padding: 18px;
-  border-radius: 9px;
-}
-.demo-accounts > strong {
-  font-size: 0.6875rem;
-  font-weight: 600;
-  color: #859a70;
-}
-.demo-accounts > p {
-  font-size: 0.625rem;
-  color: #aab69b;
-  line-height: 1.7;
-  margin: 6px 0 10px;
-}
-.demo-account {
-  display: flex;
-  justify-content: space-between;
-  background: white;
-  border: 1px solid #e4ebdc;
-  border-radius: 6px;
-  padding: 10px;
-  width: 100%;
-  margin-top: 7px;
-  font-size: 0.625rem;
-  color: #81966a;
-}
-.demo-account span:last-child {
-  color: #a9b79a;
-}
-.demo-account:hover {
-  background: #eef4e5;
-}
-.demo-accounts > small {
-  display: block;
-  font-size: 0.5625rem;
-  color: #adb99e;
-  margin-top: 12px;
-}
 @media (min-width: 1650px) {
   .page-content {
     padding-top: 44px;
@@ -1948,9 +1906,6 @@ h3 {
   .login-footer {
     margin-top: 30px;
   }
-  .demo-accounts {
-    margin-top: 25px;
-  }
   .error-content {
     padding-top: 40px;
   }
@@ -2122,9 +2077,6 @@ h3 {
 .profile-text span,
 .workspace-label div > span,
 .page-footer,
-.demo-accounts > small,
-.demo-accounts > p,
-.demo-account,
 .login-footer {
   font-size: 0.75rem;
 }
@@ -2137,17 +2089,10 @@ h3 {
 .attention-stock.zero {
   color: #a65543;
 }
-.demo-accounts > strong,
 .login-tag {
   font-size: 0.75rem;
   color: #6e8658;
 }
-.demo-account {
-  color: #5f7b49;
-}
-.demo-account span:last-child,
-.demo-accounts > p,
-.demo-accounts > small,
 .login-footer {
   color: #7b8d6c;
 }

@@ -29,13 +29,13 @@ async function seed(config) {
   const [admin, staff] = await User.create([
     {
       name: 'Alex Reyes',
-      email: 'admin@inventra.test',
+      email: 'admin@inventra.com',
       role: 'admin',
       passwordHash: await bcrypt.hash('Admin@12345', 12),
     },
     {
       name: 'Jamie Santos',
-      email: 'staff@inventra.test',
+      email: 'staff@inventra.com',
       role: 'staff',
       passwordHash: await bcrypt.hash('Staff@12345', 12),
     },
@@ -154,7 +154,7 @@ async function seed(config) {
     }
   }
   console.log(
-    'Fictional demo records created. Admin: admin@inventra.test / Admin@12345. Staff: staff@inventra.test / Staff@12345.'
+    'Fictional demo records created. Admin: admin@inventra.com / Admin@12345. Staff: staff@inventra.com / Staff@12345.'
   );
 }
 async function main() {

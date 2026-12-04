@@ -8,7 +8,6 @@ function getConfig(overrides = {}) {
     mongoUri: process.env.MONGODB_URI,
     sessionSecret: process.env.SESSION_SECRET,
     encryptionKey: process.env.ENCRYPTION_KEY,
-    showDemoAccounts: process.env.SHOW_DEMO_ACCOUNTS === 'true',
     ...overrides,
   };
   if (!config.mongoUri)

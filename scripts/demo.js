@@ -20,7 +20,6 @@ async function main() {
     ...process.env,
     MONGODB_URI: replica.getUri('inventra_demo'),
     NODE_ENV: 'development',
-    SHOW_DEMO_ACCOUNTS: 'true',
   };
   const seeder = spawn(process.execPath, [path.join(__dirname, 'seed.js')], {
     env,
