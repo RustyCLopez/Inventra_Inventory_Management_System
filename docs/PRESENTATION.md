@@ -2,7 +2,9 @@
 
 Slide-ready outline and speaking cues for the December 16, 2026 final-activity presentation. This file is presentation content, not an exported PowerPoint deck. The live demo is the local application until Vercel deployment has been completed and tested.
 
-## Slide 1 — Inventra Inventory Management System
+## Slide 1 — Inventra
+
+Inventory Management System
 
 Manage products, categories, suppliers, and stock movements.
 

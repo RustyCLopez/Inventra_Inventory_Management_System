@@ -1,4 +1,6 @@
-# Inventra Inventory Management System
+# Inventra
+
+Inventory Management System
 
 A full-stack inventory application for the Node.js final activity. Manage products, categories, suppliers, and stock movements through a responsive EJS interface with Admin and Staff access.
 
