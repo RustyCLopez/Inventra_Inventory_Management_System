@@ -117,6 +117,28 @@
               value="<%= product.reorderLevel ?? 10 %>"
             />
           </div>
+          <% if (!editing) { %>
+            <div class="col-md-6">
+              <label class="form-label" for="initialStock">Initial stock *</label>
+              <input
+                class="form-control"
+                id="initialStock"
+                name="initialStock"
+                type="number"
+                min="0"
+                max="1000000"
+                step="1"
+                required
+                value="<%= product.initialStock ?? 0 %>"
+                aria-describedby="initial-stock-help"
+              />
+              <div class="form-text" id="initial-stock-help">
+                <span data-initial-stock-unit><%= `Quantity in ${product.unit || 'pcs'}.` %></span>
+                Enter 0 if there is no stock yet. A positive quantity is automatically recorded as
+                stock in.
+              </div>
+            </div>
+          <% } %>
           <div class="col-12">
             <label for="description" class="form-label">Description</label>
             <textarea
@@ -150,10 +172,18 @@
     </p>
     <hr />
     <h3>Keep stock accountable</h3>
-    <p>
-      New products start at zero. Record a stock-in for the opening balance so every unit has a
-      history.
-    </p>
+    <% if (editing) { %>
+      <p>
+        Use stock movements to change the balance. Editing product information keeps the current stock
+        and its movement history intact.
+      </p>
+    <% } else { %>
+      <p>
+        Add the opening quantity with initial stock. A positive quantity automatically creates a
+        stock-in record. Leave it at 0 if there is no stock yet.
+      </p>
+      <p>Use stock movements for any later stock changes.</p>
+    <% } %>
     <p>The reorder level flags products that may need replenishment.</p>
   </aside>
 </div>

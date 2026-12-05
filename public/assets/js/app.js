@@ -47,3 +47,12 @@ if (movementType && quantityInput) {
   movementType.addEventListener('change', updateMovement);
   updateMovement();
 }
+const initialStockUnit = document.querySelector('[data-initial-stock-unit]');
+const productUnit = document.getElementById('unit');
+if (initialStockUnit && productUnit) {
+  function updateStockUnit() {
+    initialStockUnit.textContent = `Quantity in ${productUnit.value}.`;
+  }
+  productUnit.addEventListener('change', updateStockUnit);
+  updateStockUnit();
+}

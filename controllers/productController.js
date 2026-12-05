@@ -80,7 +80,7 @@ exports.index = async (req, res) => {
 exports.newForm = async (req, res) =>
   res.render('products/form', {
     title: 'Add product',
-    product: { unit: 'pcs', cost: '', reorderLevel: 10 },
+    product: { unit: 'pcs', cost: '', reorderLevel: 10, initialStock: 0 },
     editing: false,
     error: null,
     ...(await options()),
@@ -99,16 +99,25 @@ exports.editForm = async (req, res) => {
 exports.save = async (req, res, next) => {
   const editing = Boolean(req.params.id);
   try {
+    const initialStock = editing
+      ? 0
+      : v.integer(
+          req.body.initialStock === undefined ? '0' : req.body.initialStock,
+          'Initial stock'
+        );
     const product = await inventory.saveProduct(
       editing ? v.id(req.params.id) : null,
-      parse(req.body)
+      parse(req.body),
+      { initialStock, user: req.user }
     );
     flash(
       req,
       'success',
       editing
         ? 'Product updated.'
-        : 'Product created. Record a stock-in to add its opening balance.'
+        : initialStock > 0
+          ? `Product created with ${initialStock.toLocaleString('en-PH')} ${product.unit} of opening stock.`
+          : 'Product created. Record a stock-in to add its opening balance.'
     );
     res.redirect(303, `/products/${product._id}`);
   } catch (error) {

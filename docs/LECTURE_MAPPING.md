@@ -44,7 +44,7 @@ Source: **Mongoose Schema & Data Validation.pptx**, slides 1–20.
 | 4: min/max                                 | Stock and reorder level have nonnegative bounds; unit cost has a maximum                      |
 | 5: minlength/maxlength                     | Names have a minimum of 2 characters and bounded maximum lengths                              |
 | 6: enum                                    | User role, product unit, and movement type accept only listed values                          |
-| 7: defaults                                | New product quantity starts at zero; role defaults to Staff                                   |
+| 7: defaults                                | Quantity defaults to zero; optional initial stock saves a matching stock-in; role defaults to Staff |
 | 8: timestamps                              | All five business models use `{ timestamps: true }`                                           |
 | 9: custom validation                       | Numeric stock fields must satisfy `Number.isSafeInteger`                                      |
 | 10–11: error handling and EJS feedback     | `try/catch` in save handlers redisplays form values with validation messages                  |

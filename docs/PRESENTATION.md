@@ -43,6 +43,8 @@ Speaking cue: Open a product-details page and point to its actual category and s
 
 Show product creation, details, editing, and deletion of an unused product.
 
+On Add Product, enter an initial stock quantity. A positive value saves both the balance and its first stock-in record; zero leaves the product empty. Editing ordinary product details does not overwrite the balance.
+
 Explain `required`, `min`, `max`, `minlength`, `maxlength`, `enum`, custom integer validators, and `{ timestamps: true }`.
 
 Speaking cue: Show a validation message for an invalid value. Mention that HTML restrictions help the user, while server and schema validation enforce the rules.
@@ -53,7 +55,7 @@ Stock in adds units. Stock out removes available units. An Admin can record a si
 
 Balance and movement history save in one transaction. Concurrent stock-outs cannot oversell the available balance. Movements remain in the audit trail.
 
-Speaking cue: Receive 10 units, issue 3 units, then try issuing more than the remaining 7. Explain why the failed request changes neither the product balance nor movement history.
+Speaking cue: Create a product with initial stock of 10 units, issue 3 units, then try issuing more than the remaining 7. Explain that opening stock is logged automatically and the failed stock-out changes neither the balance nor movement history.
 
 ## Part 7 — Login and permissions
 
@@ -83,7 +85,7 @@ Speaking cue: Explain that inventory value equals the sum of quantity multiplied
 
 ## Part 10 — Testing and deployment
 
-The automated suite covers 22 scenarios, including concurrent stock-outs, role restrictions, sessions, encryption tampering, the Vercel adapter, pagination with retained filters, administrator self-demotion protection, rejection of malformed account status, startup success/error handling, and browser-style following of login/logout redirects without replaying submitted forms.
+The automated suite covers 26 scenarios, including automatic opening stock, zero and invalid quantities, duplicate submissions, rollback if the opening movement fails, concurrent stock-outs, role restrictions, sessions, encryption tampering, the Vercel adapter, pagination with retained filters, administrator self-demotion protection, rejection of malformed account status, startup success/error handling, and browser-style following of login/logout redirects without replaying submitted forms.
 
 The application is published on Vercel with Node.js 26.x, a Singapore (`sin1`) function, and MongoDB Atlas: **https://inventory-management-inventra.vercel.app**.
 
@@ -96,11 +98,11 @@ Speaking cue: open the actual HTTPS URL and demonstrate the authenticated workfl
 1. Open **https://inventory-management-inventra.vercel.app**. For an optional local backup, run `npm.cmd run demo` and open `http://localhost:3000`.
 2. Login as Admin. Explain the dashboard counts and navigation.
 3. Open a product and show its populated category/supplier details.
-4. Create a new category, supplier, and product with fictional information.
-5. Record stock in and stock out. Show the resulting movement history.
+4. Create a new category, supplier, and product with fictional information and initial stock of 10 pcs. Show the automatic stock-in record.
+5. Issue 3 pcs through Stock movements and show the remaining 7 pcs and movement history.
 6. Try an excessive stock out and show the validation feedback.
 7. Show Admin-only encrypted supplier notes.
-8. Create and delete an unused product after the confirmation prompt.
+8. Create another product with initial stock 0 and delete that unused product after the confirmation prompt.
 9. Logout, then login as Staff and show the different permissions.
 10. Logout and open a private page to show the login redirect.
 

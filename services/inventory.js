@@ -17,17 +17,45 @@ async function lockReferences(categoryId, supplierId, session) {
     'Supplier'
   );
 }
-async function saveProduct(id, data) {
+async function saveProduct(id, data, { initialStock = 0, user } = {}) {
+  if (!id) {
+    if (!Number.isSafeInteger(initialStock) || initialStock < 0 || initialStock > 1000000)
+      throw new AppError('Initial stock must be a whole number between 0 and 1000000.');
+    if (initialStock > 0 && !mongoose.isObjectIdOrHexString(user?._id))
+      throw new AppError('An authenticated user is required to record opening stock.', 403);
+  }
+  const productData = { ...data };
+  delete productData.quantity;
+  delete productData.initialStock;
   return mongoose.connection.transaction(async (session) => {
-    await lockReferences(data.category, data.supplier, session);
+    await lockReferences(productData.category, productData.supplier, session);
     if (!id) {
-      const [product] = await Product.create([{ ...data, quantity: 0 }], { session });
+      const [product] = await Product.create(
+        [{ ...productData, quantity: initialStock }],
+        { session }
+      );
+      if (initialStock > 0)
+        await StockMovement.create(
+          [
+            {
+              product: product._id,
+              type: 'in',
+              quantity: initialStock,
+              balanceAfter: initialStock,
+              performedBy: user._id,
+              reference: 'Opening stock',
+              reason: 'Initial stock recorded when product was created.',
+              requestId: `opening:${product._id}`,
+            },
+          ],
+          { session }
+        );
       return product;
     }
     return notFound(
       await Product.findByIdAndUpdate(
         id,
-        { $set: data, $inc: { revision: 1 } },
+        { $set: productData, $inc: { revision: 1 } },
         { session, returnDocument: 'after', runValidators: true }
       ),
       'Product'

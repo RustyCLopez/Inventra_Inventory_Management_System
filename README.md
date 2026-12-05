@@ -33,6 +33,7 @@ If PowerShell blocks `npm.ps1`, use `npm.cmd` in place of `npm`.
 ## Features
 
 - Product, category, and supplier CRUD, including details and edit pages.
+- Initial stock on Add Product: a positive opening quantity saves the product balance and matching stock-in record together; zero creates an empty product.
 - Product search by name or SKU, category and stock filters, sorting, and pagination.
 - Dashboard counts, inventory value, low-stock alerts, and seven-day stock activity.
 - Stock in, stock out, and Admin-only signed adjustments with actor, reference, reason, and balance history.
@@ -43,6 +44,8 @@ If PowerShell blocks `npm.ps1`, use `npm.cmd` in place of `npm`.
 - Bootstrap installed locally, custom Inventra styling, and a floating dark-green navigation panel.
 
 Saved stock movements are permanent. Correct mistakes with another movement. Products with stock or movement history cannot be deleted. Categories and suppliers used by products cannot be deleted until the products are reassigned. User accounts are deactivated to preserve actor history.
+
+When adding a product, enter **Initial stock** in the selected unit. For example, `25` with unit `pcs` creates a balance of 25 pieces and an opening stock-in attributed to the signed-in user. Leave it at `0` when no units are available. Initial stock is available only when creating a product; later changes use **Stock movements**.
 
 ## Activity requirements
 
@@ -165,9 +168,9 @@ npm run check
 npm test
 ```
 
-The 22 automated tests cover authentication, MongoDB session persistence, CSRF, role checks, schema validation, CRUD, populated relationships, encrypted note protection, concurrent stock-outs, request retries, deletion restrictions, secure production cookies, logout, and the Vercel handler. Regression checks also cover pagination routes and retained filters, administrator self-demotion, malformed account-status values, successful startup, and an occupied port. Invalid account status returns 400 and preserves the existing account. A Vercel-style response-helper regression follows login, logout, and protected POST redirects and verifies that the next request uses GET. Successful form submissions explicitly return 303 so the platform cannot replay a POST against the destination page. Database tests use an isolated real MongoDB replica set and never connect to your Atlas database.
+The 26 automated tests cover authentication, MongoDB session persistence, CSRF, role checks, schema validation, CRUD, populated relationships, encrypted note protection, concurrent stock-outs, request retries, deletion restrictions, secure production cookies, logout, and the Vercel handler. Initial-stock tests cover positive and zero quantities, creator attribution, bounds and malformed input, duplicate submissions, protected edits, and rollback when the opening movement fails. Regression checks also cover pagination routes and retained filters, administrator self-demotion, malformed account-status values, successful startup, and an occupied port. Invalid account status returns 400 and preserves the existing account. A Vercel-style response-helper regression follows login, logout, and protected POST redirects and verifies that the next request uses GET. Successful form submissions explicitly return 303 so the platform cannot replay a POST against the destination page. Database tests use an isolated real MongoDB replica set and never connect to your Atlas database.
 
-All 22 automated tests passed. The public Vercel deployment passed 42 HTTP checks covering health and CSS delivery, Admin/Staff login, secure cookies, session persistence, CSRF, dashboard and forms, catalog CRUD and edits, populated relationships, encrypted supplier notes, Staff restrictions, related-record deletion protection, filtered pagination, search validation, errors, and logout. Temporary category, supplier, and product records were removed after verification. These HTTP checks did not modify live stock or user accounts; stock transaction and concurrency behavior is covered by the isolated automated suite.
+All 26 automated tests passed. The public Vercel deployment passed 42 HTTP checks covering health and CSS delivery, Admin/Staff login, secure cookies, session persistence, CSRF, dashboard and forms, catalog CRUD and edits, populated relationships, encrypted supplier notes, Staff restrictions, related-record deletion protection, filtered pagination, search validation, errors, and logout. Temporary category, supplier, and product records were removed after verification. These HTTP checks did not modify live stock or user accounts; positive opening stock, rollback, and concurrent stock-outs are tested in the isolated automated suite.
 
 Visual browser review was unavailable because the computer-use host could not be reached.
 

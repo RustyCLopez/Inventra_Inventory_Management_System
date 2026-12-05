@@ -434,6 +434,101 @@ test('out-of-range listing pages return to a valid page and preserve filters', a
   }
 });
 
+test('adding initial stock saves its balance and exactly one stock-in with the creator', async () => {
+  const form = await staff.get('/products/new').expect(200);
+  assert.match(form.text, /name="initialStock"/);
+  for (const [unit, quantity, actor, user] of [
+    ['pcs', 25, staff, staffUser],
+    ['box', 3, admin, adminUser],
+    ['set', 1000000, admin, adminUser],
+  ]) {
+    const fields = {
+      ...productFields(),
+      name: `Opening ${unit} product`,
+      sku: `OPEN-${unit.toUpperCase()}`,
+      unit,
+      initialStock: String(quantity),
+      quantity: '999999',
+    };
+    const created = await post(actor, '/products', fields, '/products/new');
+    assert.equal(created.status, 303);
+    const saved = await Product.findOne({ sku: fields.sku }).lean();
+    assert.equal(created.headers.location, `/products/${saved._id}`);
+    assert.equal(saved.quantity, quantity);
+    assert.equal(saved.unit, unit);
+    const movements = await StockMovement.find({ product: saved._id }).lean();
+    assert.equal(movements.length, 1);
+    assert.equal(movements[0].type, 'in');
+    assert.equal(movements[0].quantity, quantity);
+    assert.equal(movements[0].balanceAfter, quantity);
+    assert.equal(String(movements[0].performedBy), String(user._id));
+    const detail = await actor.get(`/products/${saved._id}`).expect(200);
+    assert.match(detail.text, /Opening stock/);
+    assert.equal((await post(actor, '/products', fields, '/products/new')).status, 400);
+    assert.equal((await Product.findById(saved._id)).quantity, quantity);
+    assert.equal(await StockMovement.countDocuments({ product: saved._id }), 1);
+    const edit = await actor.get(`/products/${saved._id}/edit`).expect(200);
+    assert.doesNotMatch(edit.text, /name="initialStock"/);
+    const updated = await post(actor, `/products/${saved._id}/edit`, {
+      ...fields, name: `${fields.name} updated`, initialStock: '999', quantity: '999',
+    });
+    assert.equal(updated.status, 303);
+    assert.equal((await Product.findById(saved._id)).quantity, quantity);
+    assert.equal(await StockMovement.countDocuments({ product: saved._id }), 1);
+  }
+});
+
+test('zero initial stock creates an empty product without an artificial stock movement', async () => {
+  const response = await post(admin, '/products', {
+    ...productFields(), name: 'Empty opening product', sku: 'OPEN-ZERO', initialStock: '0',
+  }, '/products/new');
+  assert.equal(response.status, 303);
+  const saved = await Product.findOne({ sku: 'OPEN-ZERO' }).lean();
+  assert.equal(saved.quantity, 0);
+  assert.equal(await StockMovement.countDocuments({ product: saved._id }), 0);
+});
+
+test('invalid initial quantities never save products or stock movements', async () => {
+  const productsBefore = await Product.countDocuments();
+  const movementsBefore = await StockMovement.countDocuments();
+  for (const [index, initialStock] of ['-1', '1.5', '1000001', 'many', '', ['1', '2']].entries()) {
+    const response = await post(staff, '/products', {
+      ...productFields(), sku: `OPEN-INVALID-${index}`, initialStock,
+    }, '/products/new');
+    assert.equal(response.status, 400);
+    assert.match(response.text, /Initial stock/);
+    assert.equal(await Product.countDocuments(), productsBefore);
+    assert.equal(await StockMovement.countDocuments(), movementsBefore);
+  }
+  for (const opening of [{ initialStock: 1.5, user: adminUser }, { initialStock: 2 }]) {
+    await assert.rejects(saveProduct(null, {
+      ...productFields(), sku: 'OPEN-INVALID-SERVICE', costCentavos: 100,
+    }, opening));
+  }
+  assert.equal(await Product.countDocuments(), productsBefore);
+  assert.equal(await StockMovement.countDocuments(), movementsBefore);
+});
+
+test('a failed opening movement rolls back its product and reference changes', async (t) => {
+  const categoryBefore = await Category.findById(category._id).lean();
+  const supplierBefore = await Supplier.findById(supplier._id).lean();
+  const movementsBefore = await StockMovement.countDocuments();
+  const failure = t.mock.method(StockMovement, 'create', async () => {
+    throw new Error('Simulated opening movement failure');
+  });
+  try {
+    await assert.rejects(saveProduct(null, {
+      ...productFields(), sku: 'OPEN-ROLLBACK', costCentavos: 100,
+    }, { initialStock: 5, user: adminUser }), /Simulated opening movement failure/);
+  } finally {
+    failure.mock.restore();
+  }
+  assert.equal(await Product.findOne({ sku: 'OPEN-ROLLBACK' }), null);
+  assert.equal(await StockMovement.countDocuments(), movementsBefore);
+  assert.equal((await Category.findById(category._id)).revision, categoryBefore.revision);
+  assert.equal((await Supplier.findById(supplier._id)).revision, supplierBefore.revision);
+});
+
 test('Mongoose schema validation rejects invalid records independent of HTML forms', async () => {
   await assert.rejects(
     Product.create({ ...productFields(), sku: 'BAD-001', costCentavos: -1, reorderLevel: 3 }),
