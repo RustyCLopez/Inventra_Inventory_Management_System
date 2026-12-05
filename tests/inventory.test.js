@@ -465,6 +465,23 @@ test('AES-256-GCM uses a fresh IV and rejects tampering and wrong keys', () => {
   assert.throws(() => decrypt(first, crypto.randomBytes(32).toString('hex')));
 });
 
+test('invalid account statuses cannot deactivate a user or change their role', async () => {
+  for (const active of [undefined, 'banana', ['true', 'false']]) {
+    const response = await post(admin, `/users/${staffUser._id}/edit`, {
+      name: 'Test Staff',
+      email: 'staff@test.example',
+      role: 'admin',
+      ...(active === undefined ? {} : { active }),
+    });
+    assert.equal(response.status, 400);
+    assert.match(response.text, /Choose a valid account status/);
+    const unchanged = await User.findById(staffUser._id).lean();
+    assert.equal(unchanged.active, true);
+    assert.equal(unchanged.role, 'staff');
+    await staff.get('/dashboard').expect(200);
+  }
+});
+
 test('account creation hashes passwords, role changes apply immediately and inactive users lose access', async () => {
   const created = await post(admin, '/users', {
     name: 'New Member',

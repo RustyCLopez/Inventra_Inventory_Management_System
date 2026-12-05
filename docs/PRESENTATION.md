@@ -1,6 +1,6 @@
 # Inventra live demo and explanation guide
 
-Speaking cues and a live demo flow for the December 16, 2026 final-activity presentation. No PowerPoint is required. Open **https://inventory-management-inventra.vercel.app** for the live demo. The local app at `http://localhost:3000` is an optional backup.
+Speaking cues and a live demo flow for the December 16, 2026 final-activity presentation. This written guide supports the live demo; no PowerPoint file was created, as requested. Open **https://inventory-management-inventra.vercel.app** for the live demo. The local app at `http://localhost:3000` is an optional backup.
 
 ## Part 1 — Inventra
 
@@ -83,7 +83,7 @@ Speaking cue: Explain that inventory value equals the sum of quantity multiplied
 
 ## Part 10 — Testing and deployment
 
-The automated suite covers 21 scenarios, including concurrent stock-outs, role restrictions, sessions, encryption tampering, the Vercel adapter, pagination with retained filters, administrator self-demotion protection, startup success/error handling, and browser-style following of login/logout redirects without replaying submitted forms.
+The automated suite covers 22 scenarios, including concurrent stock-outs, role restrictions, sessions, encryption tampering, the Vercel adapter, pagination with retained filters, administrator self-demotion protection, rejection of malformed account status, startup success/error handling, and browser-style following of login/logout redirects without replaying submitted forms.
 
 The application is published on Vercel with Node.js 26.x, a Singapore (`sin1`) function, and MongoDB Atlas: **https://inventory-management-inventra.vercel.app**.
 
@@ -121,6 +121,10 @@ Speaking cue: open the actual HTTPS URL and demonstrate the authenticated workfl
 **What happens on logout or expiry?** The old session no longer authorizes private requests; the user must sign in again.
 
 **How do you add a schema field?** Add the field and validation in the Mongoose model, whitelist and validate the submitted value in the controller, then add the EJS input and display.
+
+**How do you add a search route or filter?** Read a whitelisted query value in the listing controller, validate it with `utils/validation.js`, add the condition to the Mongoose query, and preserve the selected filter in the EJS form and pagination links. The product listing already demonstrates this pattern.
+
+**How do you change a user's role?** As Admin, open **Team & access**, edit an account, and choose Staff or Administrator. The next request reloads the user's current role from MongoDB, so permission changes apply immediately. Staff cannot delete records, adjust stock, manage users, or read private supplier notes. The current Admin cannot demote or deactivate their own account.
 
 **Why can't you delete a product with stock history?** Keeping it preserves the meaning of its movement records. Record a correcting movement if its balance is wrong.
 

@@ -30,7 +30,7 @@ exports.save = async (req, res, next) => {
       name: v.text(req.body.name, 'Full name', 80, true),
       email: v.email(req.body.email, true),
       role: v.choice(req.body.role, ['admin', 'staff'], 'Role'),
-      active: req.body.active === 'true',
+      active: v.choice(req.body.active, ['true', 'false'], 'Account status') === 'true',
     };
     if (
       editing &&

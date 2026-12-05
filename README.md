@@ -44,6 +44,22 @@ If PowerShell blocks `npm.ps1`, use `npm.cmd` in place of `npm`.
 
 Saved stock movements are permanent. Correct mistakes with another movement. Products with stock or movement history cannot be deleted. Categories and suppliers used by products cannot be deleted until the products are reassigned. User accounts are deactivated to preserve actor history.
 
+## Activity requirements
+
+The final-activity requirements are implemented in the following parts of the system:
+
+| Requirement | Implementation |
+| --- | --- |
+| Required technologies | Node.js/Express, MongoDB Atlas/Mongoose, EJS/Bootstrap, express-session/connect-mongo, bcryptjs, Git/GitHub, and Vercel. |
+| Related collections and sample data | Five business models plus MongoDB sessions; Product references Category/Supplier, movements reference Product/User, and the seed uses fictional records. See [models](models) and [seed](scripts/seed.js). |
+| CRUD, forms, details, and validation | Products, categories, and suppliers have create/list/details/edit/delete routes. Server validation returns form errors; deleting records requires confirmation and preserves referenced records/history. See [controllers](controllers) and [inventory service](services/inventory.js). |
+| At least two useful additional features | Keyword search, category/stock filters, sorting, pagination, dashboard totals, low-stock alerts, and stock history. |
+| Login, logout, persistent sessions, and roles | MongoDB-backed sessions, session regeneration/destruction, private-route middleware, and distinct Admin/Staff permissions. See [authentication](controllers/authController.js), [middleware](middleware/auth.js), and [session configuration](app.js). |
+| Password protection and encryption | bcrypt with 12 rounds and `bcrypt.compare()`, HTTPS production cookies, AES-256-GCM supplier notes, and environment-managed secrets. See [encryption](utils/encryption.js). |
+| Required pages | Login, overview, searchable listings, create/edit forms, populated product details, team management, logout, and access-denied/error pages are implemented in [EJS views](views). |
+| GitHub, deployment, and setup documentation | Repository and live URL appear above; local setup, collections, account roles, and environment variables are documented here and in the [Vercel guide](docs/VERCEL_SETUP.md). |
+| Individual understanding check | Readable schemas, controllers, middleware, and EJS support the small code changes and explanations in the [live demo guide](docs/PRESENTATION.md#understanding-check-answers). This remains an individual explanation task. |
+
 ## Permissions
 
 | Action                                              | Admin | Staff |
@@ -149,9 +165,9 @@ npm run check
 npm test
 ```
 
-The 21 automated tests cover authentication, MongoDB session persistence, CSRF, role checks, schema validation, CRUD, populated relationships, encrypted note protection, concurrent stock-outs, request retries, deletion restrictions, secure production cookies, logout, and the Vercel handler. Regression checks also cover pagination routes and retained filters, administrator self-demotion, successful startup, and an occupied port. A Vercel-style response-helper regression follows login, logout, and protected POST redirects and verifies that the next request uses GET. Successful form submissions explicitly return 303 so the platform cannot replay a POST against the destination page. Database tests use an isolated real MongoDB replica set and never connect to your Atlas database.
+The 22 automated tests cover authentication, MongoDB session persistence, CSRF, role checks, schema validation, CRUD, populated relationships, encrypted note protection, concurrent stock-outs, request retries, deletion restrictions, secure production cookies, logout, and the Vercel handler. Regression checks also cover pagination routes and retained filters, administrator self-demotion, malformed account-status values, successful startup, and an occupied port. Invalid account status returns 400 and preserves the existing account. A Vercel-style response-helper regression follows login, logout, and protected POST redirects and verifies that the next request uses GET. Successful form submissions explicitly return 303 so the platform cannot replay a POST against the destination page. Database tests use an isolated real MongoDB replica set and never connect to your Atlas database.
 
-All 21 automated tests passed. The public Vercel deployment passed 42 HTTP checks covering health and CSS delivery, Admin/Staff login, secure cookies, session persistence, CSRF, dashboard and forms, catalog CRUD and edits, populated relationships, encrypted supplier notes, Staff restrictions, related-record deletion protection, filtered pagination, search validation, errors, and logout. Temporary category, supplier, and product records were removed after verification. These HTTP checks did not modify live stock or user accounts; stock transaction and concurrency behavior is covered by the isolated automated suite.
+All 22 automated tests passed. The public Vercel deployment passed 42 HTTP checks covering health and CSS delivery, Admin/Staff login, secure cookies, session persistence, CSRF, dashboard and forms, catalog CRUD and edits, populated relationships, encrypted supplier notes, Staff restrictions, related-record deletion protection, filtered pagination, search validation, errors, and logout. Temporary category, supplier, and product records were removed after verification. These HTTP checks did not modify live stock or user accounts; stock transaction and concurrency behavior is covered by the isolated automated suite.
 
 Visual browser review was unavailable because the computer-use host could not be reached.
 
