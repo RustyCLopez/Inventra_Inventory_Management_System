@@ -39,11 +39,12 @@ If PowerShell blocks `npm.ps1`, use `npm.cmd` in place of `npm`.
 - Stock in, stock out, and Admin-only signed adjustments with actor, reference, reason, and balance history.
 - MongoDB transactions prevent overselling and save the movement and new balance together. Retried requests use a unique request ID to avoid duplicate movements.
 - Admin-managed accounts, immediate role/deactivation checks, and authenticated private pages.
+- Admin product deletion, including stocked products, with searchable movement history retained under a product snapshot.
 - bcrypt password hashing with 12 rounds, MongoDB-backed sessions, CSRF validation, security headers, and login throttling.
 - AES-256-GCM encryption of private supplier notes, visible only to Admins.
 - Bootstrap installed locally, custom Inventra styling, and a floating dark-green navigation panel.
 
-Saved stock movements are permanent. Correct mistakes with another movement. Products with stock or movement history cannot be deleted. Categories and suppliers used by products cannot be deleted until the products are reassigned. User accounts are deactivated to preserve actor history.
+Saved stock movements are permanent. Correct mistakes with another movement. Admins can confirm deletion of a product, including one with remaining stock. This removes its balance from current inventory totals while preserving movement quantities, actors, dates, and a snapshot of the product name, SKU, and unit. Categories and suppliers used by products cannot be deleted until the connected products are reassigned or removed. User accounts are deactivated to preserve actor history.
 
 When adding a product, enter **Initial stock** in the selected unit. For example, `25` with unit `pcs` creates a balance of 25 pieces and an opening stock-in attributed to the signed-in user. Leave it at `0` when no units are available. Initial stock is available only when creating a product; later changes use **Stock movements**.
 
@@ -71,7 +72,8 @@ The final-activity requirements are implemented in the following parts of the sy
 | Create/edit products, categories, supplier contacts | Yes   | Yes   |
 | Receive or issue available stock                    | Yes   | Yes   |
 | Make stock adjustments                              | Yes   | No    |
-| Delete unused catalog records                       | Yes   | No    |
+| Delete products and retain their stock history      | Yes   | No    |
+| Delete unused categories and suppliers              | Yes   | No    |
 | Read/edit encrypted supplier notes                  | Yes   | No    |
 | Manage team accounts and roles                      | Yes   | No    |
 
@@ -106,7 +108,7 @@ vercel.json              Function routing and template inclusion
 | `categories`     | name, unique normalized nameKey, description                                                           |
 | `suppliers`      | name, contact details, hidden encrypted private notes                                                  |
 | `products`       | unique SKU, name, category → Category, supplier → Supplier, unit, costCentavos, quantity, reorderLevel |
-| `stockmovements` | product → Product, performedBy → User, type, quantity, balanceAfter, reason, unique requestId          |
+| `stockmovements` | product → Product, performedBy → User, type, quantity, balanceAfter, reason, unique requestId, productSnapshot for deleted products |
 | `sessions`       | connect-mongo session data with an expiry index                                                        |
 
 Money is stored as integer centavos to avoid floating-point currency errors. Quantities are whole units from 0 to 1,000,000. Relationships use `Schema.Types.ObjectId` with `ref`. Product details call `.populate('category supplier')`, and movement history populates product and actor references.
@@ -168,9 +170,9 @@ npm run check
 npm test
 ```
 
-The 26 automated tests cover authentication, MongoDB session persistence, CSRF, role checks, schema validation, CRUD, populated relationships, encrypted note protection, concurrent stock-outs, request retries, deletion restrictions, secure production cookies, logout, and the Vercel handler. Initial-stock tests cover positive and zero quantities, creator attribution, bounds and malformed input, duplicate submissions, protected edits, and rollback when the opening movement fails. Regression checks also cover pagination routes and retained filters, administrator self-demotion, malformed account-status values, successful startup, and an occupied port. Invalid account status returns 400 and preserves the existing account. A Vercel-style response-helper regression follows login, logout, and protected POST redirects and verifies that the next request uses GET. Successful form submissions explicitly return 303 so the platform cannot replay a POST against the destination page. Database tests use an isolated real MongoDB replica set and never connect to your Atlas database.
+The 29 automated tests cover authentication, MongoDB session persistence, CSRF, role checks, schema validation, CRUD, populated relationships, encrypted note protection, concurrent stock-outs, request retries, category/supplier deletion restrictions, secure production cookies, logout, and the Vercel handler. Product-deletion tests cover stocked and zero-balance products, preserved searchable snapshots, role checks, failed-deletion rollback, and movement retries after deletion. Initial-stock tests cover positive and zero quantities, creator attribution, bounds and malformed input, duplicate submissions, protected edits, and rollback when the opening movement fails. Regression checks also cover pagination routes and retained filters, administrator self-demotion, malformed account-status values, successful startup, and an occupied port. Invalid account status returns 400 and preserves the existing account. A Vercel-style response-helper regression follows login, logout, and protected POST redirects and verifies that the next request uses GET. Successful form submissions explicitly return 303 so the platform cannot replay a POST against the destination page. Database tests use an isolated real MongoDB replica set and never connect to your Atlas database.
 
-All 26 automated tests passed. The public Vercel deployment passed 42 HTTP checks covering health and CSS delivery, Admin/Staff login, secure cookies, session persistence, CSRF, dashboard and forms, catalog CRUD and edits, populated relationships, encrypted supplier notes, Staff restrictions, related-record deletion protection, filtered pagination, search validation, errors, and logout. Temporary category, supplier, and product records were removed after verification. These HTTP checks did not modify live stock or user accounts; positive opening stock, rollback, and concurrent stock-outs are tested in the isolated automated suite.
+All 29 automated tests passed. The public Vercel deployment passed 42 HTTP checks covering health and CSS delivery, Admin/Staff login, secure cookies, session persistence, CSRF, dashboard and forms, catalog CRUD and edits, populated relationships, encrypted supplier notes, Staff restrictions, related-record deletion protection, filtered pagination, search validation, errors, and logout. Temporary category, supplier, and product records were removed after verification. These HTTP checks did not modify live stock or user accounts; positive opening stock, stocked-product deletion, rollback, and concurrent stock-outs are tested in the isolated automated suite.
 
 Visual browser review was unavailable because the computer-use host could not be reached.
 

@@ -114,20 +114,18 @@
   <section class="danger-zone">
     <div>
       <h3>Delete product</h3>
-      <p><%= movementCount || product.quantity ? 'Products with stock or movement history are retained for the audit trail.' : 'Permanently remove this unused product from the catalog.' %></p>
+      <p>
+        Deleting this product removes it and its remaining stock from the catalog. Saved stock
+        movements stay in history.
+      </p>
     </div>
     <form
       method="post"
       action="/products/<%= product._id %>/delete"
-      data-confirm="Delete this product? This action cannot be undone."
+      data-confirm="Delete this product and remove its remaining stock from the catalog? Saved movement history will be kept. This action cannot be undone."
     >
       <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
-      <button
-        class="btn btn-outline-danger"
-        <%= movementCount || product.quantity ? 'disabled' : '' %>
-      >
-        Delete product
-      </button>
+      <button class="btn btn-outline-danger" type="submit">Delete product</button>
     </form>
   </section>
 <% } %>

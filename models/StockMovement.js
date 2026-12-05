@@ -1,7 +1,27 @@
 const mongoose = require('mongoose');
+const productSnapshotSchema = new mongoose.Schema(
+  {
+    name: { type: String, required: true, trim: true, minlength: 2, maxlength: 120 },
+    sku: {
+      type: String,
+      required: true,
+      trim: true,
+      uppercase: true,
+      maxlength: 40,
+      match: /^[A-Z0-9][A-Z0-9_-]*$/,
+    },
+    unit: {
+      type: String,
+      required: true,
+      enum: ['pcs', 'box', 'pack', 'kg', 'liter', 'set'],
+    },
+  },
+  { _id: false }
+);
 const movementSchema = new mongoose.Schema(
   {
     product: { type: mongoose.Schema.Types.ObjectId, ref: 'Product', required: true, index: true },
+    productSnapshot: { type: productSnapshotSchema, default: undefined },
     type: { type: String, enum: ['in', 'out', 'adjustment'], required: true },
     quantity: {
       type: Number,

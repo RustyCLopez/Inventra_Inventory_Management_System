@@ -150,7 +150,13 @@ exports.show = async (req, res) => {
   res.render('products/show', { title: product.name, product, movements, movementCount });
 };
 exports.remove = async (req, res) => {
-  await inventory.deleteProduct(v.id(req.params.id));
-  flash(req, 'success', 'Product deleted.');
+  const { movementCount } = await inventory.deleteProduct(v.id(req.params.id));
+  flash(
+    req,
+    'success',
+    movementCount > 0
+      ? 'Product deleted. Its stock movement history was retained.'
+      : 'Product deleted.'
+  );
   res.redirect(303, '/products');
 };

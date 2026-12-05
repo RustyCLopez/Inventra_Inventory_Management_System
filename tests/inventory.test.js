@@ -18,7 +18,7 @@ const Supplier = require('../models/Supplier');
 const Product = require('../models/Product');
 const StockMovement = require('../models/StockMovement');
 const { encrypt, decrypt } = require('../utils/encryption');
-const { recordMovement, saveProduct, deleteReference } = require('../services/inventory');
+const { recordMovement, saveProduct, deleteProduct, deleteReference } = require('../services/inventory');
 
 let replica, app, admin, staff, adminUser, staffUser, category, supplier, product;
 const key = crypto.randomBytes(32).toString('hex');
@@ -368,10 +368,9 @@ test('only admins may adjust stock, delete records, or manage accounts', async (
   );
 });
 
-test('referenced records and product history are protected from deletion', async () => {
+test('referenced catalog records are protected and unused products can be deleted', async () => {
   assert.equal((await post(admin, `/categories/${category._id}/delete`, {})).status, 409);
   assert.equal((await post(admin, `/suppliers/${supplier._id}/delete`, {})).status, 409);
-  assert.equal((await post(admin, `/products/${product._id}/delete`, {})).status, 409);
   const unused = await saveProduct(null, {
     ...productFields(),
     sku: 'UNUSED-001',
@@ -527,6 +526,100 @@ test('a failed opening movement rolls back its product and reference changes', a
   assert.equal(await StockMovement.countDocuments(), movementsBefore);
   assert.equal((await Category.findById(category._id)).revision, categoryBefore.revision);
   assert.equal((await Supplier.findById(supplier._id)).revision, supplierBefore.revision);
+});
+
+test('Admin can delete a stocked product while its searchable history remains readable', async () => {
+  const saved = await saveProduct(null, {
+    ...productFields(), name: 'Removed <b>mouse</b>', sku: 'DEL-STOCK', costCentavos: 400,
+  }, { initialStock: 7, user: staffUser });
+  const previousRequest = movementFields({
+    product: String(saved._id), type: 'out', quantity: '1',
+    reference: 'DEL-RETRY', reason: 'Movement before product deletion',
+  });
+  assert.equal((await post(staff, '/movements', previousRequest)).status, 303);
+  const before = await StockMovement.findOne({ product: saved._id, type: 'in' }).lean();
+  const page = await admin.get(`/products/${saved._id}`).expect(200);
+  const deleteForm = page.text.match(new RegExp(`<form[^>]*action="/products/${saved._id}/delete"[^>]*>[\\s\\S]*?</form>`));
+  assert.ok(deleteForm, 'Admin should have a Delete form for products with stock.');
+  assert.match(deleteForm[0], /data-confirm=/);
+  assert.doesNotMatch(deleteForm[0], /\bdisabled\b/);
+  const staffPage = await staff.get(`/products/${saved._id}`).expect(200);
+  assert.ok(!staffPage.text.includes(`action="/products/${saved._id}/delete"`));
+  assert.equal((await post(staff, `/products/${saved._id}/delete`, {})).status, 403);
+  const deleted = await post(admin, `/products/${saved._id}/delete`, {});
+  assert.equal(deleted.status, 303);
+  assert.equal(deleted.headers.location, '/products');
+  assert.equal(await Product.findById(saved._id), null);
+  await admin.get(`/products/${saved._id}`).expect(404);
+  const history = await StockMovement.findById(before._id).populate('product').lean();
+  assert.equal(history.product, null);
+  assert.deepEqual(history.productSnapshot, { name: saved.name, sku: saved.sku, unit: saved.unit });
+  assert.equal(history.quantity, before.quantity);
+  assert.equal(history.balanceAfter, before.balanceAfter);
+  assert.equal(String(history.performedBy), String(before.performedBy));
+  assert.equal(history.createdAt.getTime(), before.createdAt.getTime());
+  for (const query of ['DEL-STOCK', saved.name]) {
+    const listing = await admin.get(`/movements?q=${encodeURIComponent(query)}`).expect(200);
+    assert.ok(listing.text.includes('Removed &lt;b&gt;mouse&lt;/b&gt;'));
+    assert.match(listing.text, /Deleted product/);
+    assert.ok(!listing.text.includes(`href="/products/${saved._id}"`));
+  }
+  const dashboard = await admin.get('/dashboard').expect(200);
+  assert.ok(dashboard.text.includes('Removed &lt;b&gt;mouse&lt;/b&gt;'));
+  assert.ok(!dashboard.text.includes(`href="/products/${saved._id}"`));
+  const movementCount = await StockMovement.countDocuments({ product: saved._id });
+  assert.equal((await post(staff, '/movements', movementFields({ product: String(saved._id) }))).status, 404);
+  assert.equal(await StockMovement.countDocuments({ product: saved._id }), movementCount);
+  const retried = await post(staff, '/movements', previousRequest);
+  assert.equal(retried.status, 303);
+  assert.equal(retried.headers.location, `/movements?product=${saved._id}`);
+  await staff.get(retried.headers.location).expect(200);
+  assert.equal(await StockMovement.countDocuments({ product: saved._id }), movementCount);
+  const recreated = await post(admin, '/products', {
+    ...productFields(), name: 'Replacement mouse', sku: saved.sku, initialStock: '0',
+  });
+  assert.equal(recreated.status, 303, 'The deleted SKU can be reused for a new product.');
+  assert.notEqual(String((await Product.findOne({ sku: saved.sku }))._id), String(saved._id));
+  assert.equal((await StockMovement.findById(before._id)).productSnapshot.name, saved.name);
+});
+
+test('a zero-balance product with previous stock movements can also be deleted', async () => {
+  const saved = await saveProduct(null, {
+    ...productFields(), name: 'Removed empty product', sku: 'DEL-EMPTY', costCentavos: 100,
+  }, { initialStock: 4, user: adminUser });
+  await recordMovement({
+    product: String(saved._id), type: 'out', quantity: 4,
+    reference: 'Deletion test', reason: 'Issue the remaining test stock', requestId: crypto.randomUUID(),
+  }, staffUser);
+  assert.equal((await Product.findById(saved._id)).quantity, 0);
+  assert.equal((await post(admin, `/products/${saved._id}/delete`, {})).status, 303);
+  assert.equal(await Product.findById(saved._id), null);
+  const history = await StockMovement.find({ product: saved._id }).lean();
+  assert.equal(history.length, 2);
+  assert.ok(history.every((row) => row.productSnapshot.sku === saved.sku));
+});
+
+test('failed product deletion rolls back history snapshots and retains the product', async (t) => {
+  const saved = await saveProduct(null, {
+    ...productFields(), name: 'Delete rollback product', sku: 'DEL-ROLLBACK', costCentavos: 100,
+  }, { initialStock: 5, user: adminUser });
+  const productBefore = await Product.findById(saved._id).lean();
+  const historyBefore = await StockMovement.findOne({ product: saved._id }).lean();
+  const failure = t.mock.method(Product, 'deleteOne', async () => {
+    throw new Error('Simulated product deletion failure');
+  });
+  try {
+    await assert.rejects(deleteProduct(saved._id), /Simulated product deletion failure/);
+  } finally {
+    failure.mock.restore();
+  }
+  const retained = await Product.findById(saved._id).lean();
+  const history = await StockMovement.findById(historyBefore._id).lean();
+  assert.equal(retained.quantity, productBefore.quantity);
+  assert.equal(retained.revision, productBefore.revision);
+  assert.deepEqual(history.productSnapshot, historyBefore.productSnapshot);
+  assert.equal(history.quantity, historyBefore.quantity);
+  assert.equal(history.balanceAfter, historyBefore.balanceAfter);
 });
 
 test('Mongoose schema validation rejects invalid records independent of HTML forms', async () => {

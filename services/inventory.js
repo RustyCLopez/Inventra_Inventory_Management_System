@@ -72,12 +72,17 @@ async function deleteProduct(id) {
       ),
       'Product'
     );
-    if (product.quantity !== 0 || (await StockMovement.exists({ product: id }).session(session)))
-      throw new AppError(
-        'This product has stock or movement history and cannot be deleted. Keep it for the audit trail.',
-        409
-      );
-    await Product.deleteOne({ _id: id }, { session });
+    const history = await StockMovement.updateMany(
+      { product: product._id },
+      {
+        $set: {
+          productSnapshot: { name: product.name, sku: product.sku, unit: product.unit },
+        },
+      },
+      { session, runValidators: true, timestamps: false }
+    );
+    await Product.deleteOne({ _id: product._id }, { session });
+    return { movementCount: history.matchedCount };
   });
 }
 async function deleteReference(Model, field, id) {

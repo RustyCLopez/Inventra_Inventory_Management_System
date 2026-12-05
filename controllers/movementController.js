@@ -22,6 +22,8 @@ exports.index = async (req, res) => {
       .lean();
     filter.$or = [
       { product: { $in: matches.map((item) => item._id) } },
+      { 'productSnapshot.name': pattern },
+      { 'productSnapshot.sku': pattern },
       { reference: pattern },
       { reason: pattern },
     ];
@@ -77,7 +79,10 @@ exports.create = async (req, res, next) => {
     };
     const movement = await recordMovement(data, req.user);
     flash(req, 'success', 'Stock movement recorded and balance updated.');
-    res.redirect(303, `/products/${movement.product}`);
+    const destination = (await Product.exists({ _id: movement.product }))
+      ? `/products/${movement.product}`
+      : `/movements?product=${movement.product}`;
+    res.redirect(303, destination);
   } catch (error) {
     const message = userMessage(error);
     if (!message) return next(error);

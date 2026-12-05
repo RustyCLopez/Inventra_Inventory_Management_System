@@ -41,7 +41,7 @@ Speaking cue: Open a product-details page and point to its actual category and s
 
 ## Part 5 — CRUD and validation
 
-Show product creation, details, editing, and deletion of an unused product.
+Show product creation, details, editing, and Admin deletion after confirmation. The product leaves the catalog while its saved movement history stays readable.
 
 On Add Product, enter an initial stock quantity. A positive value saves both the balance and its first stock-in record; zero leaves the product empty. Editing ordinary product details does not overwrite the balance.
 
@@ -61,7 +61,7 @@ Speaking cue: Create a product with initial stock of 10 units, issue 3 units, th
 
 | Admin                                                                          | Staff                                                                  |
 | ------------------------------------------------------------------------------ | ---------------------------------------------------------------------- |
-| Manage accounts, delete unused records, adjust stock, and access private notes | Manage ordinary catalog work, receive stock, and issue available units |
+| Manage accounts, delete products or unused catalog references, adjust stock, and access private notes | Manage ordinary catalog work, receive stock, and issue available units |
 
 Both roles need a valid session for private pages. Login regenerates the session ID. Logout destroys the session.
 
@@ -85,7 +85,7 @@ Speaking cue: Explain that inventory value equals the sum of quantity multiplied
 
 ## Part 10 — Testing and deployment
 
-The automated suite covers 26 scenarios, including automatic opening stock, zero and invalid quantities, duplicate submissions, rollback if the opening movement fails, concurrent stock-outs, role restrictions, sessions, encryption tampering, the Vercel adapter, pagination with retained filters, administrator self-demotion protection, rejection of malformed account status, startup success/error handling, and browser-style following of login/logout redirects without replaying submitted forms.
+The automated suite covers 29 scenarios, including automatic opening stock, zero and invalid quantities, duplicate submissions, rollback if the opening movement fails, stocked-product deletion with searchable snapshots, deletion rollback, movement retries after product deletion, concurrent stock-outs, role restrictions, sessions, encryption tampering, the Vercel adapter, pagination with retained filters, administrator self-demotion protection, rejection of malformed account status, startup success/error handling, and browser-style following of login/logout redirects without replaying submitted forms.
 
 The application is published on Vercel with Node.js 26.x, a Singapore (`sin1`) function, and MongoDB Atlas: **https://inventory-management-inventra.vercel.app**.
 
@@ -102,7 +102,7 @@ Speaking cue: open the actual HTTPS URL and demonstrate the authenticated workfl
 5. Issue 3 pcs through Stock movements and show the remaining 7 pcs and movement history.
 6. Try an excessive stock out and show the validation feedback.
 7. Show Admin-only encrypted supplier notes.
-8. Create another product with initial stock 0 and delete that unused product after the confirmation prompt.
+8. As Admin, confirm deletion of the fictional product created in this demo. Show that it leaves the catalog and that its movements remain searchable with a Deleted product label.
 9. Logout, then login as Staff and show the different permissions.
 10. Logout and open a private page to show the login redirect.
 
@@ -128,6 +128,6 @@ Speaking cue: open the actual HTTPS URL and demonstrate the authenticated workfl
 
 **How do you change a user's role?** As Admin, open **Team & access**, edit an account, and choose Staff or Administrator. The next request reloads the user's current role from MongoDB, so permission changes apply immediately. Staff cannot delete records, adjust stock, manage users, or read private supplier notes. The current Admin cannot demote or deactivate their own account.
 
-**Why can't you delete a product with stock history?** Keeping it preserves the meaning of its movement records. Record a correcting movement if its balance is wrong.
+**What happens when a product with stock history is deleted?** Admin confirms removal of the product and its balance from the catalog. The same transaction saves its name, SKU, and unit on the retained movements. History remains searchable and displays a Deleted product label, without linking to a missing product page. Corrections to ordinary stock quantities still use another movement.
 
 Learning references: the supplied Mongoose Fundamentals, Mongoose Schema & Data Validation, and Building a CRUD Application lecture decks, plus the final-activity brief. See `LECTURE_MAPPING.md` for the code locations.

@@ -13,7 +13,10 @@
       </tr>
     </thead>
     <tbody>
-      <% movements.forEach((movement) => { %>
+      <%
+        movements.forEach((movement) => {
+          const movementUnit = movement.product?.unit || movement.productSnapshot?.unit;
+      %>
         <tr>
           <td>
             <span class="movement-type <%= movement.type %>"><%- include('icon', {name:movement.type === 'adjustment' ? 'sliders' : movement.type === 'in' ? 'download' : 'upload'}) %><%= movement.type === 'in' ? 'Stock in' : movement.type === 'out' ? 'Stock out' : 'Adjustment' %></span>
@@ -28,7 +31,13 @@
                 </a>
                 <span class="cell-subtitle"><%= movement.product.sku %></span>
               <% } else { %>
-                Unavailable
+                <strong class="record-link">
+                  <%= movement.productSnapshot?.name || 'Product no longer available' %>
+                </strong>
+                <span class="cell-subtitle">
+                  <%= movement.productSnapshot?.sku || 'SKU unavailable' %>
+                </span>
+                <span class="status-badge out">Deleted product</span>
               <% } %>
             </td>
           <% } %>
@@ -38,6 +47,9 @@
             >
               <%= movement.type === 'out' ? '−' : movement.quantity > 0 ? '+' : '' %><%= number(movement.quantity) %>
             </strong>
+            <% if (movementUnit) { %>
+              <span class="unit-label"><%= movementUnit %></span>
+            <% } %>
           </td>
           <td class="tabular"><%= number(movement.balanceAfter) %></td>
           <td><%= movement.performedBy?.name || 'Unavailable' %></td>

@@ -69,7 +69,7 @@ Source: **Building a CRUD Application Using Node.pptx**, slides 2–12.
 | Read one      | `GET /products/:id`         | `Product.findById().populate()`                           |
 | Edit form     | `GET /products/:id/edit`    | Loads existing product into EJS inputs                    |
 | Update        | `POST /products/:id/edit`   | Whitelisted fields and Mongoose update validation         |
-| Delete        | `POST /products/:id/delete` | Admin middleware, confirmation dialog, and history checks |
+| Delete        | `POST /products/:id/delete` | Admin middleware, confirmation dialog, and retained movement snapshots |
 
 The same create/list/show/edit/delete pattern is available for categories and suppliers. Delete uses a POST form, matching the lecture's HTML workflow. Bootstrap is installed as an npm dependency so the app can serve its CSS locally.
 
