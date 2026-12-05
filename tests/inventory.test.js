@@ -70,6 +70,7 @@ before(
     await initializeModels();
     [adminUser, staffUser] = await User.create([
       {
+        _id: new mongoose.Types.ObjectId('abcdefabcdefabcdefabcdef'),
         name: 'Test Admin',
         email: 'admin@test.example',
         role: 'admin',
@@ -333,7 +334,6 @@ test('search, filters, pagination, forms and error pages render correctly', asyn
   for (const route of [
     '/products/new',
     `/products/${product._id}/edit`,
-    '/products?page=2',
     '/categories',
     '/categories/new',
     `/categories/${category._id}/edit`,
@@ -352,6 +352,20 @@ test('search, filters, pagination, forms and error pages render correctly', asyn
   await admin.get('/does-not-exist').expect(404);
   await request(app).get('/assets/css/app.css').expect(200);
   await request(app).get('/vendor/bootstrap.min.css').expect(200);
+});
+
+test('out-of-range listing pages return to a valid page and preserve filters', async () => {
+  for (const route of [
+    '/products?page=2',
+    `/products?q=Updated&category=${category._id}&status=low&page=2`,
+    '/categories?q=Electronics&page=2',
+    '/suppliers?q=Test&page=2',
+    '/movements?type=out&q=keyboard&page=2',
+  ]) {
+    const location = route.replace('page=2', 'page=1');
+    await admin.get(route).expect(302).expect('Location', location);
+    await admin.get(location).expect(200);
+  }
 });
 
 test('Mongoose schema validation rejects invalid records independent of HTML forms', async () => {
@@ -396,17 +410,19 @@ test('account creation hashes passwords, role changes apply immediately and inac
   assert.equal(created.status, 302);
   const account = await User.findOne({ email: 'new@team.example' }).select('+passwordHash');
   assert.equal(await bcrypt.compare('NewMember123', account.passwordHash), true);
-  assert.equal(
-    (
-      await post(admin, `/users/${adminUser._id}/edit`, {
-        name: 'Test Admin',
-        email: 'admin@test.example',
-        role: 'staff',
-        active: 'false',
-      })
-    ).status,
-    400
-  );
+  for (const id of [String(adminUser._id), String(adminUser._id).toUpperCase()]) {
+    const response = await post(admin, `/users/${id}/edit`, {
+      name: 'Test Admin',
+      email: 'admin@test.example',
+      role: 'staff',
+      active: 'false',
+    });
+    assert.equal(response.status, 400);
+    assert.match(response.text, /cannot deactivate or demote your own administrator account/);
+    const unchanged = await User.findById(adminUser._id).lean();
+    assert.equal(unchanged.role, 'admin');
+    assert.equal(unchanged.active, true);
+  }
   assert.equal(
     (
       await post(admin, `/users/${staffUser._id}/edit`, {

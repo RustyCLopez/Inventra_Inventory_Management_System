@@ -62,13 +62,15 @@ exports.index = async (req, res) => {
     Product.countDocuments(filter),
     Category.find().sort({ name: 1 }).lean(),
   ]);
+  const pages = Math.max(1, Math.ceil(total / limit));
+  if (page > pages) return res.redirect(res.locals.pageLink(pages));
   res.render('products/index', {
     title: 'Products',
     products,
     categories,
     total,
     page,
-    pages: Math.ceil(total / limit),
+    pages,
     q,
     category,
     status,

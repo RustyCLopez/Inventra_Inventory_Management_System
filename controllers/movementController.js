@@ -37,6 +37,8 @@ exports.index = async (req, res) => {
       .lean(),
     StockMovement.countDocuments(filter),
   ]);
+  const pages = Math.max(1, Math.ceil(total / limit));
+  if (page > pages) return res.redirect(res.locals.pageLink(pages));
   res.render('movements/index', {
     title: 'Stock movements',
     movements,
@@ -45,7 +47,7 @@ exports.index = async (req, res) => {
     type,
     productId,
     page,
-    pages: Math.ceil(total / limit),
+    pages,
   });
 };
 exports.newForm = async (req, res) =>

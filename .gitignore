@@ -4,6 +4,9 @@ node_modules/
 !.env.example
 .data/
 .cache/
+.vercel/
+output/
+tmp/
 coverage/
 *.log
 *.zip

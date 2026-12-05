@@ -43,6 +43,8 @@ function controller(kind) {
         Model.countDocuments(filter),
         Product.aggregate([{ $group: { _id: `$${field}`, count: { $sum: 1 } } }]),
       ]);
+      const pages = Math.max(1, Math.ceil(total / limit));
+      if (page > pages) return res.redirect(res.locals.pageLink(pages));
       const productCounts = Object.fromEntries(
         counts.map((item) => [String(item._id), item.count])
       );
@@ -55,7 +57,7 @@ function controller(kind) {
         productCounts,
         q,
         page,
-        pages: Math.ceil(total / limit),
+        pages,
       });
     },
     newForm: (req, res) =>

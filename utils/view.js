@@ -2,9 +2,10 @@ function flash(req, type, message) {
   req.session.flash = { type, message };
 }
 function viewHelpers(req, res, next) {
+  const currentPath = req.path;
   res.locals.flash = req.session.flash || null;
   delete req.session.flash;
-  res.locals.currentPath = req.path;
+  res.locals.currentPath = currentPath;
   res.locals.money = (value) =>
     new Intl.NumberFormat('en-PH', { style: 'currency', currency: 'PHP' }).format(value / 100);
   res.locals.number = (value) => new Intl.NumberFormat('en-PH').format(value);
@@ -30,7 +31,7 @@ function viewHelpers(req, res, next) {
       if (typeof value === 'string' && key !== 'page') query.set(key, value);
     }
     query.set('page', String(page));
-    return `${req.path}?${query}`;
+    return `${currentPath}?${query}`;
   };
   next();
 }

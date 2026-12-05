@@ -25,6 +25,7 @@ exports.editForm = async (req, res) =>
 exports.save = async (req, res, next) => {
   const editing = Boolean(req.params.id);
   try {
+    const id = editing ? v.id(req.params.id).toLowerCase() : null;
     const data = {
       name: v.text(req.body.name, 'Full name', 80, true),
       email: v.email(req.body.email, true),
@@ -33,7 +34,7 @@ exports.save = async (req, res, next) => {
     };
     if (
       editing &&
-      req.params.id === String(req.user._id) &&
+      id === String(req.user._id) &&
       (data.role !== 'admin' || !data.active)
     )
       throw new AppError('You cannot deactivate or demote your own administrator account.');
@@ -41,7 +42,7 @@ exports.save = async (req, res, next) => {
       data.passwordHash = await bcrypt.hash(v.password(req.body.password), 12);
     if (editing)
       notFound(
-        await User.findByIdAndUpdate(v.id(req.params.id), { $set: data }, { runValidators: true }),
+        await User.findByIdAndUpdate(id, { $set: data }, { runValidators: true }),
         'User'
       );
     else await User.create(data);

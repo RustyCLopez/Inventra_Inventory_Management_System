@@ -1,6 +1,8 @@
 # Inventra: Vercel + MongoDB Atlas
 
-Wala pang deployment. Gamitin muna ang `npm run demo` at `http://localhost:3000` para sa local testing. Sundan lang ang guide na ito kapag handa ka nang mag-deploy.
+**Live URL:** https://inventory-management-inventra.vercel.app
+
+Published na ang Inventra sa Vercel. Gamitin ang guide na ito para sa hosting settings, updates, o isang hiwalay na deployment. Para sa local demo, gamitin ang `npm.cmd run demo` at `http://localhost:3000`.
 
 ## 1. Ihanda ang Atlas database
 
@@ -21,44 +23,44 @@ Atlas provides the replica-set support needed by the inventory transaction servi
 
 1. Sa Vercel, piliin ang **Add New → Project**.
 2. Import `RustyCLopez/Inventra_Inventory_Management_System`.
-3. Root directory: repository root (`./`).
+3. Project name: `inventory-management-inventra`. Root directory: repository root (`./`).
 4. Framework preset: **Other**. Gumagamit ang repo ng explicit `api/index.js` Vercel Function.
-5. Gamitin ang Node.js 22.x o mas bagong supported LTS version.
-6. Ang `vercel.json` ay may install command na `npm ci --omit=dev` at build command na `npm run check`. Iwanang walang custom static output directory. Hindi kailangan ng `npm run demo` o MongoDB binary sa Vercel.
-
-Huwag muna pindutin ang Deploy kung local testing pa lang ang gusto mo.
+5. Node.js version: **26.x**. Function region: **Singapore (`sin1`)**, gaya ng `vercel.json`.
+6. Ang `vercel.json` ay may `framework: null` para sa **Other**, install command na `npm ci --omit=dev`, at build command na `npm run check`. Iwanang walang custom static output directory. Hindi kailangan ng `npm run demo` o MongoDB binary sa Vercel.
 
 ## 3. Ilagay ang environment variables
 
-Sa project settings, idagdag ang mga sumusunod para sa intended deployment environment:
+Sa **Settings → Environment Variables**, ilagay ang mga sumusunod sa **Production** environment:
 
 | Name             | Value                                                                     |
 | ---------------- | ------------------------------------------------------------------------- |
 | `NODE_ENV`       | `production`                                                              |
 | `MONGODB_URI`    | Ang Atlas connection string na may `/inventra` database name              |
-| `SESSION_SECRET` | Random value na hindi bababa sa 32 characters                             |
-| `ENCRYPTION_KEY` | Exactly 64 hexadecimal characters, representing 32 random bytes           |
-| `ADMIN_NAME`     | Pangalan ng unang administrator                                           |
-| `ADMIN_EMAIL`    | Email ng unang administrator                                              |
-| `ADMIN_PASSWORD` | Sariling password, 10+ characters with uppercase, lowercase, and a number |
+| `SESSION_SECRET` | Eksaktong existing value mula sa ignored local `.env`                     |
+| `ENCRYPTION_KEY` | Eksaktong existing value mula sa ignored local `.env`                     |
 
-Use separate secrets and a separate database for Preview deployments if you enable them. Para makagawa ng dalawang bagong random values sa sarili mong terminal:
+**Kapag existing Atlas database ang gagamitin:** kopyahin ang `MONGODB_URI`, `SESSION_SECRET`, at `ENCRYPTION_KEY` mula sa working local `.env`. Value lang pagkatapos ng `=` ang ilagay sa Vercel. **Huwag palitan ang encryption key kapag may saved supplier notes**; hindi mababasa ng bagong key ang dating ciphertext. Ang kasalukuyang production database ay may secured Admin at Staff accounts na, kaya hindi kailangan ng `ADMIN_*` variables.
+
+**Kapag bagong empty database lang:** puwedeng gumawa ng bagong secrets sa sarili mong terminal:
 
 ```powershell
 node -e "const c = require('node:crypto'); console.log('SESSION_SECRET=' + c.randomBytes(48).toString('hex')); console.log('ENCRYPTION_KEY=' + c.randomBytes(32).toString('hex'))"
 ```
 
-Kopyahin ang output sa Vercel settings. Huwag i-save sa tracked files. Itabi nang ligtas ang encryption key dahil kailangan ito para mabasa ang saved private notes.
+Kopyahin ang output sa Vercel settings at sa `.env` na gagamit sa parehong bagong database. `SESSION_SECRET` needs at least 32 characters; `ENCRYPTION_KEY` needs exactly 64 hexadecimal characters. Huwag i-save ang secrets sa tracked files. Itabi nang ligtas ang encryption key.
 
-## 4. Deploy kapag handa na
+Sa empty database, idagdag din ang `ADMIN_NAME`, `ADMIN_EMAIL`, at `ADMIN_PASSWORD` para sa unang Admin. Gumamit ng sariling password na may 10+ characters, uppercase, lowercase, at number. Ginagamit lang ang bootstrap settings kapag walang users; hindi nito nire-reset ang existing accounts.
 
-1. Deploy ang project pagkatapos ng local approval.
-2. Buksan ang HTTPS URL na ibibigay mismo ng Vercel.
+Use separate secrets and a separate database for Preview deployments if you enable them. Kapag may binagong environment variables, mag-redeploy para magamit ang bagong values.
+
+## 4. Deploy o update
+
+1. Para sa bagong project, pindutin ang **Deploy**. Para sa connected repository, ang push sa production branch ang magti-trigger ng bagong deployment.
+2. Hintaying maging **Ready**, pagkatapos buksan ang HTTPS URL. Ang kasalukuyang URL ay https://inventory-management-inventra.vercel.app.
 3. Buksan ang `/health`; dapat `{"status":"ok"}`.
-4. Mag-login gamit ang administrator na inilagay mo sa environment variables.
-5. Sa unang initialization, gagawa lang ang app ng Admin kung walang users sa database. Kapag mayroon nang users, hindi nito babaguhin o ire-reset ang accounts.
-6. Alisin ang `ADMIN_PASSWORD` sa Vercel environment variables pagkatapos ma-create ang account at i-redeploy para mawala ito sa bagong function environment.
-7. Sa **Team & access**, gumawa ng Staff test account gamit ang sarili mong password.
+4. Mag-login gamit ang existing Inventra account para sa database na iyon. Hindi production login ang public local-demo credentials sa README.
+5. Kung bagong empty database ang ginawa, gamitin ang bootstrap Admin. Alisin ang `ADMIN_PASSWORD` pagkatapos ma-create ang account at i-redeploy para mawala ito sa bagong function environment.
+6. Sa **Team & access**, gumawa o mag-manage ng sariling Staff accounts.
 
 ## 5. Maglagay ng fictional demo records
 
@@ -85,7 +87,7 @@ Huwag patakbuhin ang seed laban sa database na may records na. Sadyang nag-skip 
 - Refresh at bagong request: gumagana pa rin ang MongoDB-backed session.
 - Browser cookie: may `HttpOnly`, `Secure`, at `SameSite=Lax` sa HTTPS deployment.
 
-Ilagay ang totoong deployed URL sa README pagkatapos lang ng successful hosted test. Hindi pa ito nagagawa ng local tests.
+**Confirmed hosted verification: 42 HTTP checks passed.** Kasama ang health at CSS, Admin/Staff login, secure cookies, persisted sessions, CSRF, dashboard/forms/lists/details, category/supplier/product create-edit-delete, populated relationships, AES private-note roundtrip, Staff access restrictions, related-record deletion protection, filtered pagination, search validation, 400/404 responses, at logout. Na-clean up ang temporary catalog records. Walang live stock o user-account changes sa HTTP checks na ito; ang stock transactions at concurrent stock-out behavior ay covered ng 20 isolated automated tests.
 
 ## Paano gumagana ang Vercel files
 

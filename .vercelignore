@@ -2,6 +2,9 @@
 .env.*
 .data
 .cache
+.vercel
+output
+tmp
 node_modules
 tests
 docs

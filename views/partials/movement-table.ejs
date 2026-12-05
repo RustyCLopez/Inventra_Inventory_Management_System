@@ -46,7 +46,7 @@
       <% }); %>
       <% if (!movements.length) { %>
         <tr>
-          <td colspan="6">
+          <td colspan="<%= typeof showProduct === 'undefined' || showProduct ? 6 : 5 %>">
             <div class="empty-state">
               <%- include('icon', { name: 'activity' }) %>
               <h3>No stock movements yet</h3>

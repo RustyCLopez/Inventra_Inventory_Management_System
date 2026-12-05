@@ -6,7 +6,7 @@ A full-stack inventory application for the Node.js final activity. Manage produc
 
 **Repository:** https://github.com/RustyCLopez/Inventra_Inventory_Management_System
 
-**Deployed URL:** Not deployed. Local testing comes first; Vercel deployment is intentionally pending.
+**Live application:** https://inventory-management-inventra.vercel.app
 
 ## Run the local demo
 
@@ -24,7 +24,7 @@ Open **http://localhost:3000**. The demo starts a local MongoDB replica set, gen
 | Admin | `admin@inventra.com` | `Admin@12345` |
 | Staff | `staff@inventra.com` | `Staff@12345` |
 
-These accounts belong to the local fictional demo. Production starts with an administrator you configure yourself. The login page does not display test-account credentials.
+These credentials belong only to the local fictional demo. The live application uses separately secured Admin and Staff accounts; the passwords above are not the current production credentials. The login page does not display credentials.
 
 Keep the terminal open while testing. Press Ctrl+C to stop the app. Demo records are saved under `.data/mongodb`; starting the demo again preserves existing records. Keep your `.env` encryption key to read previously saved supplier notes.
 
@@ -149,14 +149,16 @@ npm run check
 npm test
 ```
 
-The 16 integration tests use an isolated real MongoDB replica set. They cover authentication, MongoDB session persistence, CSRF, role checks, schema validation, CRUD, populated relationships, encrypted note protection, concurrent stock-outs, request retries, deletion restrictions, secure production cookies, logout, and the Vercel handler. Tests never connect to your Atlas database.
+The 20 automated tests cover authentication, MongoDB session persistence, CSRF, role checks, schema validation, CRUD, populated relationships, encrypted note protection, concurrent stock-outs, request retries, deletion restrictions, secure production cookies, logout, and the Vercel handler. Regression checks also cover pagination routes and retained filters, administrator self-demotion, successful startup, and an occupied port. Database tests use an isolated real MongoDB replica set and never connect to your Atlas database.
 
-Local HTTP and database checks have passed. Visual browser review remains pending because the computer-use tool could not determine the current Chrome URL. The hosted application has not been tested or published.
+All 20 automated tests passed. The public Vercel deployment passed 42 HTTP checks covering health and CSS delivery, Admin/Staff login, secure cookies, session persistence, CSRF, dashboard and forms, catalog CRUD and edits, populated relationships, encrypted supplier notes, Staff restrictions, related-record deletion protection, filtered pagination, search validation, errors, and logout. Temporary category, supplier, and product records were removed after verification. These HTTP checks did not modify live stock or user accounts; stock transaction and concurrency behavior is covered by the isolated automated suite.
+
+Visual browser review was unavailable because the computer-use host could not be reached.
 
 ## Deployment and presentation
 
 - [Vercel and MongoDB Atlas setup](docs/VERCEL_SETUP.md)
 - [Where the instructor's lessons appear in the code](docs/LECTURE_MAPPING.md)
-- [Presentation outline, demo flow, and explanation guide](docs/PRESENTATION.md)
+- [Live demo flow and explanation guide](docs/PRESENTATION.md)
 
-After you approve local testing, follow the Vercel guide and add the actual deployed URL here. The activity's online deployment checklist remains open until the hosted app has been tested.
+The live project runs on Vercel with Node.js 26.x and a Singapore (`sin1`) function, backed by MongoDB Atlas. Follow the Vercel guide when changing hosting settings or setting up a separate deployment.

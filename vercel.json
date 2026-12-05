@@ -3,6 +3,7 @@
   "framework": null,
   "buildCommand": "npm run check",
   "installCommand": "npm ci --omit=dev",
+  "regions": ["sin1"],
   "functions": {
     "api/index.js": {
       "includeFiles": "{views,public}/**",
