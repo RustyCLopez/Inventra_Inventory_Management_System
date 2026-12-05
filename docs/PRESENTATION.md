@@ -83,7 +83,7 @@ Speaking cue: Explain that inventory value equals the sum of quantity multiplied
 
 ## Part 10 — Testing and deployment
 
-The automated suite covers 20 scenarios, including concurrent stock-outs, role restrictions, sessions, encryption tampering, the Vercel adapter, pagination with retained filters, administrator self-demotion protection, and startup success/error handling.
+The automated suite covers 21 scenarios, including concurrent stock-outs, role restrictions, sessions, encryption tampering, the Vercel adapter, pagination with retained filters, administrator self-demotion protection, startup success/error handling, and browser-style following of login/logout redirects without replaying submitted forms.
 
 The application is published on Vercel with Node.js 26.x, a Singapore (`sin1`) function, and MongoDB Atlas: **https://inventory-management-inventra.vercel.app**.
 

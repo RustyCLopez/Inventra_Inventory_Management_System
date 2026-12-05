@@ -38,7 +38,7 @@ exports.index = async (req, res) => {
     StockMovement.countDocuments(filter),
   ]);
   const pages = Math.max(1, Math.ceil(total / limit));
-  if (page > pages) return res.redirect(res.locals.pageLink(pages));
+  if (page > pages) return res.redirect(302, res.locals.pageLink(pages));
   res.render('movements/index', {
     title: 'Stock movements',
     movements,
@@ -77,7 +77,7 @@ exports.create = async (req, res, next) => {
     };
     const movement = await recordMovement(data, req.user);
     flash(req, 'success', 'Stock movement recorded and balance updated.');
-    res.redirect(`/products/${movement.product}`);
+    res.redirect(303, `/products/${movement.product}`);
   } catch (error) {
     const message = userMessage(error);
     if (!message) return next(error);

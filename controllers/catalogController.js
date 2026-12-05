@@ -44,7 +44,7 @@ function controller(kind) {
         Product.aggregate([{ $group: { _id: `$${field}`, count: { $sum: 1 } } }]),
       ]);
       const pages = Math.max(1, Math.ceil(total / limit));
-      if (page > pages) return res.redirect(res.locals.pageLink(pages));
+      if (page > pages) return res.redirect(302, res.locals.pageLink(pages));
       const productCounts = Object.fromEntries(
         counts.map((item) => [String(item._id), item.count])
       );
@@ -128,7 +128,7 @@ function controller(kind) {
             )
           : await Model.create(data);
         flash(req, 'success', `${label} ${editing ? 'updated' : 'created'}.`);
-        res.redirect(`/${kind}/${record._id}`);
+        res.redirect(303, `/${kind}/${record._id}`);
       } catch (error) {
         const message = userMessage(error);
         if (!message) return next(error);
@@ -147,7 +147,7 @@ function controller(kind) {
     remove: async (req, res) => {
       await deleteReference(Model, field, v.id(req.params.id));
       flash(req, 'success', `${label} deleted.`);
-      res.redirect(`/${kind}`);
+      res.redirect(303, `/${kind}`);
     },
   };
 }

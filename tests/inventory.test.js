@@ -133,7 +133,7 @@ test('login verifies bcrypt, regenerates the session, and persists it in MongoDB
       email: 'ADMIN@test.example',
       password: 'AdminTest123',
     })
-    .expect(302)
+    .expect(303)
     .expect('Location', '/dashboard');
   assert.notEqual(login.headers['set-cookie'][0].split(';')[0], oldCookie);
   assert.match(login.headers['set-cookie'][0], /HttpOnly/);
@@ -145,17 +145,83 @@ test('login verifies bcrypt, regenerates the session, and persists it in MongoDB
     '/login',
     { email: 'staff@test.example', password: 'StaffTest123' },
     '/login'
-  ).then((res) => assert.equal(res.status, 302));
+  ).then((res) => assert.equal(res.status, 303));
   const saved = await User.findById(adminUser._id).select('+passwordHash');
   assert.match(saved.passwordHash, /^\$2[aby]\$12\$/);
   assert.equal(await bcrypt.compare('AdminTest123', saved.passwordHash), true);
+});
+
+test('Vercel response helpers cannot replay login, logout, or protected POST requests', async () => {
+  const requests = [];
+  const redirectStatuses = [];
+  const hosted = (req, res) => {
+    requests.push(`${req.method} ${req.url}`);
+    // Vercel adds this own property before Express installs its response prototype.
+    // Its one-argument default is 307, which preserves a POST body on redirect.
+    res.redirect = (statusOrUrl, url) => {
+      const status = typeof statusOrUrl === 'string' ? 307 : statusOrUrl;
+      const destination = typeof statusOrUrl === 'string' ? statusOrUrl : url;
+      redirectStatuses.push(status);
+      res.writeHead(status, { Location: destination });
+      res.end();
+      return res;
+    };
+    if (req.url === '/platform-default') return res.redirect('/login');
+    app(req, res);
+  };
+  const client = request.agent(hosted);
+  await client.get('/platform-default').expect(307).expect('Location', '/login');
+  const loginPage = await client.get('/login').expect(200);
+  requests.length = 0;
+  redirectStatuses.length = 0;
+  const signedIn = await client
+    .post('/login')
+    .type('form')
+    .send({
+      _csrf: tokenFrom(loginPage),
+      email: 'admin@test.example',
+      password: 'AdminTest123',
+    })
+    .redirects(1)
+    .expect(200);
+  assert.deepEqual(redirectStatuses, [303]);
+  assert.deepEqual(requests, ['POST /login', 'GET /dashboard']);
+  assert.match(signedIn.text, /WELCOME BACK, TEST/);
+  assert.doesNotMatch(signedIn.text, /Form expired/);
+  const dashboard = await client.get('/dashboard').expect(200);
+  requests.length = 0;
+  redirectStatuses.length = 0;
+  const signedOut = await client
+    .post('/logout')
+    .type('form')
+    .send({ _csrf: tokenFrom(dashboard) })
+    .redirects(1)
+    .expect(200);
+  assert.deepEqual(redirectStatuses, [303]);
+  assert.deepEqual(requests, ['POST /logout', 'GET /login']);
+  assert.match(signedOut.text, /Sign in to Inventra/);
+  await client.get('/dashboard').expect(302).expect('Location', '/login');
+
+  const guest = request.agent(hosted);
+  const guestLogin = await guest.get('/login').expect(200);
+  requests.length = 0;
+  redirectStatuses.length = 0;
+  await guest
+    .post('/products')
+    .type('form')
+    .send({ _csrf: tokenFrom(guestLogin), name: 'Must not be created' })
+    .redirects(1)
+    .expect(200);
+  assert.deepEqual(redirectStatuses, [303]);
+  assert.deepEqual(requests, ['POST /products', 'GET /login']);
+  assert.equal(await Product.countDocuments(), 0);
 });
 
 test('categories and suppliers support create, read, edit and validation', async () => {
   assert.equal(
     (await post(admin, '/categories', { name: 'Electronics', description: 'Test category' }))
       .status,
-    302
+    303
   );
   category = await Category.findOne({ name: 'Electronics' });
   assert.equal((await post(admin, '/categories', { name: 'electronics' })).status, 400);
@@ -166,7 +232,7 @@ test('categories and suppliers support create, read, edit and validation', async
         description: 'Updated description',
       })
     ).status,
-    302
+    303
   );
   assert.equal(
     (
@@ -179,7 +245,7 @@ test('categories and suppliers support create, read, edit and validation', async
         privateNotes: 'Fictional payment instructions',
       })
     ).status,
-    302
+    303
   );
   supplier = await Supplier.findOne({ name: 'Test Supplier' });
   const stored = await Supplier.findById(supplier._id).select('+privateNotesEncrypted');
@@ -203,7 +269,7 @@ test('staff can edit supplier contacts without seeing or overwriting encrypted n
         privateNotesEncrypted: 'tampered',
       })
     ).status,
-    302
+    303
   );
   const stored = await Supplier.findById(supplier._id).select('+privateNotesEncrypted');
   assert.equal(decrypt(stored.privateNotesEncrypted, key), 'Fictional payment instructions');
@@ -227,7 +293,7 @@ test('products validate input, reject missing relationships and duplicate SKUs, 
   );
   assert.equal(await Product.countDocuments(), 0);
   const response = await post(admin, '/products', { ...productFields(), quantity: '999' });
-  assert.equal(response.status, 302);
+  assert.equal(response.status, 303);
   product = await Product.findOne({ sku: 'TEST-001' });
   assert.equal(product.quantity, 0, 'Mass assignment cannot change stock');
   assert.equal(product.costCentavos, 25050);
@@ -242,20 +308,20 @@ test('products validate input, reject missing relationships and duplicate SKUs, 
         quantity: '100',
       })
     ).status,
-    302
+    303
   );
   assert.equal((await Product.findById(product._id)).quantity, 0);
 });
 
 test('stock in/out, insufficient stock, and double submission preserve the correct balance', async () => {
   const incoming = movementFields();
-  assert.equal((await post(staff, '/movements', incoming)).status, 302);
-  assert.equal((await post(staff, '/movements', incoming)).status, 302);
+  assert.equal((await post(staff, '/movements', incoming)).status, 303);
+  assert.equal((await post(staff, '/movements', incoming)).status, 303);
   assert.equal((await Product.findById(product._id)).quantity, 10);
   assert.equal(await StockMovement.countDocuments(), 1);
   assert.equal(
     (await post(staff, '/movements', movementFields({ type: 'out', quantity: '4' }))).status,
-    302
+    303
   );
   assert.equal(
     (await post(staff, '/movements', movementFields({ type: 'out', quantity: '7' }))).status,
@@ -292,7 +358,7 @@ test('only admins may adjust stock, delete records, or manage accounts', async (
   assert.equal(
     (await post(admin, '/movements', movementFields({ type: 'adjustment', quantity: '-1' })))
       .status,
-    302
+    303
   );
   assert.equal((await Product.findById(product._id)).quantity, 1);
   assert.equal(
@@ -312,7 +378,7 @@ test('referenced records and product history are protected from deletion', async
     costCentavos: 100,
     reorderLevel: 0,
   });
-  assert.equal((await post(admin, `/products/${unused._id}/delete`, {})).status, 302);
+  assert.equal((await post(admin, `/products/${unused._id}/delete`, {})).status, 303);
   assert.equal(await Product.findById(unused._id), null);
   const emptyCategory = await Category.create({
     name: 'Unused category',
@@ -322,8 +388,8 @@ test('referenced records and product history are protected from deletion', async
     name: 'Unused supplier',
     nameKey: 'unused supplier',
   });
-  assert.equal((await post(admin, `/categories/${emptyCategory._id}/delete`, {})).status, 302);
-  assert.equal((await post(admin, `/suppliers/${emptySupplier._id}/delete`, {})).status, 302);
+  assert.equal((await post(admin, `/categories/${emptyCategory._id}/delete`, {})).status, 303);
+  assert.equal((await post(admin, `/suppliers/${emptySupplier._id}/delete`, {})).status, 303);
 });
 
 test('search, filters, pagination, forms and error pages render correctly', async () => {
@@ -407,7 +473,7 @@ test('account creation hashes passwords, role changes apply immediately and inac
     role: 'staff',
     active: 'true',
   });
-  assert.equal(created.status, 302);
+  assert.equal(created.status, 303);
   const account = await User.findOne({ email: 'new@team.example' }).select('+passwordHash');
   assert.equal(await bcrypt.compare('NewMember123', account.passwordHash), true);
   for (const id of [String(adminUser._id), String(adminUser._id).toUpperCase()]) {
@@ -432,7 +498,7 @@ test('account creation hashes passwords, role changes apply immediately and inac
         active: 'true',
       })
     ).status,
-    302
+    303
   );
   await staff.get('/users').expect(200);
   assert.equal(
@@ -444,7 +510,7 @@ test('account creation hashes passwords, role changes apply immediately and inac
         active: 'false',
       })
     ).status,
-    302
+    303
   );
   await staff.get('/dashboard').expect(302).expect('Location', '/login');
 });
@@ -467,7 +533,7 @@ test('production cookies are secure and dynamic responses are never cached', asy
 
 test('logout destroys the persisted session and clears its cookie', async () => {
   const response = await post(admin, '/logout', {});
-  assert.equal(response.status, 302);
+  assert.equal(response.status, 303);
   assert.match(response.headers['set-cookie'][0], /inventra\.sid=;/);
   await admin.get('/dashboard').expect(302).expect('Location', '/login');
 });

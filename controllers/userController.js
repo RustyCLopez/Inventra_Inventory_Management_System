@@ -47,7 +47,7 @@ exports.save = async (req, res, next) => {
       );
     else await User.create(data);
     flash(req, 'success', `Team member ${editing ? 'updated' : 'created'}.`);
-    res.redirect('/users');
+    res.redirect(303, '/users');
   } catch (error) {
     const message = userMessage(error);
     if (!message) return next(error);

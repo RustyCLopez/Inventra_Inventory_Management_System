@@ -5,7 +5,7 @@ function routes(config) {
   const router = express.Router();
   router.use(require('./authRoutes')(config));
   router.use(requireLogin);
-  router.get('/', (req, res) => res.redirect('/dashboard'));
+  router.get('/', (req, res) => res.redirect(302, '/dashboard'));
   router.get('/dashboard', dashboard.index);
   router.use('/products', require('./productRoutes'));
   router.use('/categories', require('./catalogRoutes')('categories'));

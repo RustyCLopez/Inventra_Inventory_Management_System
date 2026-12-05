@@ -11,7 +11,8 @@ async function loadUser(req, res, next) {
   next();
 }
 function requireLogin(req, res, next) {
-  if (!req.user) return res.redirect('/login');
+  if (!req.user)
+    return res.redirect(['GET', 'HEAD'].includes(req.method) ? 302 : 303, '/login');
   next();
 }
 module.exports = { loadUser, requireLogin };

@@ -6,7 +6,7 @@ const { flash } = require('../utils/view');
 // A real work factor prevents an unknown-email shortcut from skipping bcrypt.
 const dummyHash = bcrypt.hashSync('unused-dummy-password', 12);
 exports.loginPage = (req, res) => {
-  if (req.user) return res.redirect('/dashboard');
+  if (req.user) return res.redirect(302, '/dashboard');
   res.render('auth/login', { title: 'Sign in', error: null, email: '' });
 };
 exports.login = async (req, res) => {
@@ -37,7 +37,7 @@ exports.login = async (req, res) => {
   await new Promise((resolve, reject) =>
     req.session.save((error) => (error ? reject(error) : resolve()))
   );
-  res.redirect('/dashboard');
+  res.redirect(303, '/dashboard');
 };
 exports.logout = async (req, res) => {
   await new Promise((resolve, reject) =>
@@ -49,5 +49,5 @@ exports.logout = async (req, res) => {
     sameSite: 'lax',
     secure: req.app.locals.config.production,
   });
-  res.redirect('/login');
+  res.redirect(303, '/login');
 };

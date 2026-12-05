@@ -63,7 +63,7 @@ exports.index = async (req, res) => {
     Category.find().sort({ name: 1 }).lean(),
   ]);
   const pages = Math.max(1, Math.ceil(total / limit));
-  if (page > pages) return res.redirect(res.locals.pageLink(pages));
+  if (page > pages) return res.redirect(302, res.locals.pageLink(pages));
   res.render('products/index', {
     title: 'Products',
     products,
@@ -110,7 +110,7 @@ exports.save = async (req, res, next) => {
         ? 'Product updated.'
         : 'Product created. Record a stock-in to add its opening balance.'
     );
-    res.redirect(`/products/${product._id}`);
+    res.redirect(303, `/products/${product._id}`);
   } catch (error) {
     const message = userMessage(error);
     if (!message) return next(error);
@@ -143,5 +143,5 @@ exports.show = async (req, res) => {
 exports.remove = async (req, res) => {
   await inventory.deleteProduct(v.id(req.params.id));
   flash(req, 'success', 'Product deleted.');
-  res.redirect('/products');
+  res.redirect(303, '/products');
 };
