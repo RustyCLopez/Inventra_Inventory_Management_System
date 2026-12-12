@@ -89,7 +89,10 @@ before(
     categories = await Category.create(
       FRAGRANCE_CATEGORIES.map((name) => ({ name, nameKey: name.toLowerCase() }))
     );
-    supplier = await Supplier.create({ name: 'Fragrance Supplier', nameKey: 'fragrance supplier' });
+    supplier = await Supplier.create({
+      name: 'Fragrance Supplier',
+      nameKey: 'fragrance supplier',
+    });
     app = createApp({
       nodeEnv: 'test',
       production: false,
@@ -182,7 +185,11 @@ test('incomplete and invalid fragrance profiles never create inventory or openin
   for (const field of ['brand', 'volumeMl', 'concentration', 'sellingPrice'])
     delete omittedProfile[field];
   const omitted = await post('/products', omittedProfile);
-  assert.equal(omitted.status, 400, 'All new inventory must have a complete fragrance profile.');
+  assert.equal(
+    omitted.status,
+    400,
+    'All new inventory must have a complete fragrance profile.'
+  );
   assert.match(omitted.text, /Brand/);
   assert.equal(await Product.countDocuments(), productsBefore);
   assert.equal(await StockMovement.countDocuments(), movementsBefore);
@@ -241,7 +248,11 @@ test('editing perfume metadata preserves stock and supports exact decimal size a
 test('fragrance search and combined brand, category and concentration filters return the matching products', async () => {
   const [first, second, third] = await Product.create([
     modelFields({ sku: 'FILTER-HARBOR-EDT', category: categories[0]._id }),
-    modelFields({ sku: 'FILTER-HARBOR-EDP', concentration: 'EDP', category: categories[1]._id }),
+    modelFields({
+      sku: 'FILTER-HARBOR-EDP',
+      concentration: 'EDP',
+      category: categories[1]._id,
+    }),
     modelFields({
       sku: 'FILTER-NORTH-OIL',
       brand: 'North House',
@@ -252,7 +263,10 @@ test('fragrance search and combined brand, category and concentration filters re
   const search = await client.get('/products').query({ q: '[Atelier]' }).expect(200);
   assert.ok(search.text.includes(first.sku) && search.text.includes(second.sku));
   assert.ok(!search.text.includes(third.sku));
-  const concentrationSearch = await client.get('/products').query({ q: 'Perfume Oil' }).expect(200);
+  const concentrationSearch = await client
+    .get('/products')
+    .query({ q: 'Perfume Oil' })
+    .expect(200);
   assert.ok(concentrationSearch.text.includes(third.sku));
   assert.ok(!concentrationSearch.text.includes(first.sku));
   const filtered = await client
@@ -362,7 +376,9 @@ test('Mongoose validates perfume fields independently and retains optional defau
     { sellingPriceCentavos: 1.5 },
     { sellingPriceCentavos: 100000001 },
   ])
-    await assert.rejects(new Product(modelFields(changes)).validate(), { name: 'ValidationError' });
+    await assert.rejects(new Product(modelFields(changes)).validate(), {
+      name: 'ValidationError',
+    });
   for (const volumeMl of [1, 1.1, 12.55, 2000])
     await new Product(modelFields({ volumeMl })).validate();
   const legacy = modelFields();
@@ -384,10 +400,67 @@ test('live revision detects every perfume profile change even without updated ti
     { volumeMl: 75.25 },
     { concentration: 'Parfum' },
     { sellingPriceCentavos: 149900 },
+    { pricingPending: true },
   ]) {
     await Product.updateOne({ _id: saved._id }, { $set: changes }, { timestamps: false });
     const current = (await client.get('/api/sync').expect(200)).body.revision;
     assert.notEqual(current, previous, `Live updates must detect ${Object.keys(changes)[0]}.`);
     previous = current;
   }
+});
+
+test('pending prices stay distinct from zero prices across catalog layouts, filters and a validated edit', async () => {
+  const pending = await Product.create(
+    modelFields({
+      sku: 'PENDING-PRICES',
+      name: 'Pending perfume',
+      brand: 'Pending House',
+      costCentavos: 0,
+      sellingPriceCentavos: 0,
+      pricingPending: true,
+    })
+  );
+  for (const view of ['grid', 'table']) {
+    const response = await client
+      .get('/products')
+      .query({ view, pricing: 'pending', brand: 'Pending House' })
+      .expect(200);
+    assert.ok(response.text.includes(pending.sku));
+    assert.match(response.text, /Not set/);
+    assert.ok(response.text.includes('Delete Pending perfume'));
+    assert.ok(!response.text.includes('LEGACY-KEYBOARD'));
+    assert.ok(response.text.includes(`view=${view === 'grid' ? 'table' : 'grid'}`));
+  }
+  const detail = await client.get(`/products/${pending._id}`).expect(200);
+  assert.match(detail.text, /Awaiting pricing/);
+  const edit = await client.get(`/products/${pending._id}/edit`).expect(200);
+  assert.match(edit.text, /name="sellingPrice"[\s\S]*?value=""/);
+  assert.match(edit.text, /name="cost"[\s\S]*?value=""/);
+  const olderClient = fields({ sku: pending.sku });
+  for (const field of ['brand', 'volumeMl', 'concentration', 'sellingPrice'])
+    delete olderClient[field];
+  assert.equal((await post(`/products/${pending._id}/edit`, olderClient)).status, 303);
+  assert.equal((await Product.findById(pending._id)).pricingPending, true);
+  assert.equal(
+    (
+      await post(
+        `/products/${pending._id}/edit`,
+        fields({
+          sku: pending.sku,
+          name: pending.name,
+          brand: pending.brand,
+          cost: '1000.00',
+          sellingPrice: '0.00',
+        })
+      )
+    ).status,
+    303
+  );
+  const updated = await Product.findById(pending._id).lean();
+  assert.equal(updated.pricingPending, false);
+  assert.equal(updated.sellingPriceCentavos, 0, 'A deliberately entered zero price is valid.');
+  const filtered = await client
+    .get('/products?pricing=pending&brand=Pending%20House')
+    .expect(200);
+  assert.ok(!filtered.text.includes(pending.sku));
 });

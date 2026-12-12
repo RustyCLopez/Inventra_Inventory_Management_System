@@ -6,7 +6,7 @@ require('./setup')();
 require('../config/env');
 async function main() {
   if (process.env.NODE_ENV === 'production')
-    throw new Error('The local demo must not run in production.');
+    throw new Error('The local database runner must not run in production.');
   const dbPath = path.join(__dirname, '..', '.data', 'mongodb');
   const downloadDir = path.join(__dirname, '..', '.cache', 'mongodb-binaries');
   fs.mkdirSync(dbPath, { recursive: true });
@@ -28,13 +28,13 @@ async function main() {
   const seeded = await new Promise((resolve) => seeder.once('exit', resolve));
   if (seeded !== 0) {
     await replica.stop({ doCleanup: false });
-    throw new Error('Demo seeding failed.');
+    throw new Error('Local initialization failed.');
   }
   const server = spawn(process.execPath, [path.join(__dirname, '..', 'server.js')], {
     env,
     stdio: 'inherit',
   });
-  console.log('Local fictional demo. Data is saved in .data/mongodb. Press Ctrl+C to stop.');
+  console.log('Local workspace running. Data is saved in .data/mongodb. Press Ctrl+C to stop.');
   let stopping = false;
   async function stop() {
     if (stopping) return;
@@ -50,6 +50,6 @@ async function main() {
   });
 }
 main().catch((error) => {
-  console.error(`Demo failed: ${error.message}`);
+  console.error(`Local workspace failed: ${error.message}`);
   process.exitCode = 1;
 });

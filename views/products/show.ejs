@@ -79,7 +79,7 @@
                 Selling price /
                 <%= product.unit %>
               </dt>
-              <dd><%= money(product.sellingPriceCentavos) %></dd>
+              <dd><%= product.pricingPending ? 'Not set' : money(product.sellingPriceCentavos) %></dd>
             </div>
           <% } %>
           <div>
@@ -104,7 +104,7 @@
           </div>
           <div>
             <dt>Unit cost</dt>
-            <dd><%= money(product.costCentavos) %></dd>
+            <dd><%= product.pricingPending ? 'Not set' : money(product.costCentavos) %></dd>
           </div>
           <div>
             <dt>Reorder level</dt>
@@ -139,15 +139,32 @@
       </strong>
       <div class="balance-total">
         <span>Total stock value</span>
-        <strong><%= money(product.quantity * product.costCentavos) %></strong>
+        <strong>
+          <%=
+            product.pricingPending
+              ? 'Awaiting pricing'
+              : money(product.quantity * product.costCentavos)
+          %>
+        </strong>
       </div>
       <% if (product.sellingPriceCentavos != null) { %>
         <div class="balance-total retail-total">
           <span>At selling price</span>
-          <strong><%= money(product.quantity * product.sellingPriceCentavos) %></strong>
+          <strong>
+            <%=
+              product.pricingPending
+                ? 'Awaiting pricing'
+                : money(product.quantity * product.sellingPriceCentavos)
+            %>
+          </strong>
         </div>
       <% } %>
       <p>Stock changes are recorded in the movement history below.</p>
+      <% if (product.pricingPending) { %>
+        <a class="btn btn-outline-secondary" href="/products/<%= product._id %>/edit">
+          Set cost & selling price
+        </a>
+      <% } %>
     </section>
   </div>
   <section class="panel mt-4">

@@ -6,7 +6,7 @@ async function connectDatabase(uri) {
   if (!topology.setName && topology.msg !== 'isdbgrid') {
     await mongoose.disconnect();
     throw new Error(
-      'Stock movements require a MongoDB replica set. Use MongoDB Atlas or npm run demo.'
+      'Stock movements require a MongoDB replica set. Use MongoDB Atlas or npm run local.'
     );
   }
 }

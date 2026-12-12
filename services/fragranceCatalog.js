@@ -3,14 +3,10 @@ const Supplier = require('../models/Supplier');
 const Product = require('../models/Product');
 const { saveProduct } = require('./inventory');
 const { encrypt } = require('../utils/encryption');
-const {
-  FRAGRANCE_CATEGORIES,
-  FICTIONAL_BRANDS,
-  SAMPLE_FRAGRANCES,
-} = require('../config/fragrances');
+const { FRAGRANCE_CATEGORIES, FRAGRANCE_CATALOG } = require('../config/fragrances');
 
 // This is an explicit, repeatable catalog import. Existing records, stock,
-// passwords and movement history are never overwritten by classroom examples.
+// passwords and movement history are never overwritten by catalog imports.
 async function initializeFragranceCatalog(config) {
   const categories = [];
   for (const name of FRAGRANCE_CATEGORIES) {
@@ -31,8 +27,8 @@ async function initializeFragranceCatalog(config) {
     );
   }
   const suppliers = [];
-  for (const [index, brand] of FICTIONAL_BRANDS.entries()) {
-    const name = `${brand.name} Demo Distribution`;
+  for (const collection of ['Designer', 'Middle Eastern', 'Local']) {
+    const name = `${collection} sourcing - supplier pending`;
     suppliers.push(
       await Supplier.findOneAndUpdate(
         { nameKey: name.toLowerCase() },
@@ -40,12 +36,12 @@ async function initializeFragranceCatalog(config) {
           $setOnInsert: {
             name,
             nameKey: name.toLowerCase(),
-            contactPerson: `Fictional Contact ${index + 1}`,
-            email: `fragrances-${index + 1}@supplier.example`,
-            phone: `DEMO-FR-${index + 1}`,
-            address: 'Fictional fragrance warehouse, Philippines',
+            contactPerson: '',
+            email: '',
+            phone: '',
+            address: '',
             privateNotesEncrypted: encrypt(
-              'Fictional classroom supplier. Sample terms: review every delivery before receiving bottles. No real financial information.',
+              'Internal sourcing record. Add verified supplier contact details before receiving a delivery. A catalog brand does not establish a supplier relationship.',
               config.encryptionKey
             ),
             createdAt: new Date(),
@@ -58,19 +54,17 @@ async function initializeFragranceCatalog(config) {
   }
   const products = [];
   let created = 0;
-  for (const sample of SAMPLE_FRAGRANCES) {
+  for (const sample of FRAGRANCE_CATALOG) {
     let product = await Product.findOne({ sku: sample.sku });
     if (!product) {
-      const { categoryName, initialStock, ...fields } = sample;
+      const { categoryName, ...fields } = sample;
       const category = categories.find((item) => item.nameKey === categoryName.toLowerCase());
-      const supplier =
-        suppliers[FICTIONAL_BRANDS.findIndex((brand) => brand.name === sample.brand)];
+      const supplier = suppliers[FRAGRANCE_CATEGORIES.indexOf(categoryName)];
       try {
         product = await saveProduct(null, {
           ...fields,
           category: category._id,
           supplier: supplier._id,
-          description: `${fields.description} Sample prices only; not a real product or supplier quotation.`,
         });
         created++;
       } catch (error) {

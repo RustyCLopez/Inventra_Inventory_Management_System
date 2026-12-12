@@ -2,7 +2,7 @@ const mongoose = require('mongoose');
 const { CONCENTRATIONS } = require('../config/fragrances');
 const productSchema = new mongoose.Schema(
   {
-    name: { type: String, required: true, trim: true, minlength: 2, maxlength: 120 },
+    name: { type: String, required: true, trim: true, minlength: 1, maxlength: 120 },
     sku: {
       type: String,
       required: true,
@@ -37,6 +37,7 @@ const productSchema = new mongoose.Schema(
       max: 100000000,
       validate: (value) => value == null || Number.isSafeInteger(value),
     },
+    pricingPending: { type: Boolean, default: false },
     category: {
       type: mongoose.Schema.Types.ObjectId,
       ref: 'Category',
@@ -62,7 +63,13 @@ const productSchema = new mongoose.Schema(
       max: 100000000,
       validate: Number.isSafeInteger,
     },
-    quantity: { type: Number, default: 0, min: 0, max: 1000000, validate: Number.isSafeInteger },
+    quantity: {
+      type: Number,
+      default: 0,
+      min: 0,
+      max: 1000000,
+      validate: Number.isSafeInteger,
+    },
     reorderLevel: {
       type: Number,
       default: 10,

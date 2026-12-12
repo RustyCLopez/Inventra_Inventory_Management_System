@@ -1,0 +1,90 @@
+<div class="fragrance-grid">
+  <%
+    products.forEach((product) => {
+      const status = stockStatus(product);
+  %>
+    <article class="fragrance-card" data-perfume-id="<%= product._id %>">
+      <a
+        class="fragrance-card-art"
+        href="/products/<%= product._id %>"
+        aria-label="View <%= product.brand %> <%= product.name %>"
+      >
+        <%- include('bottle-art', { product }) %>
+        <span class="bottle-size-tag">
+          <%=
+            product.volumeMl
+              ? `${number(product.volumeMl)} mL · ${product.concentration}`
+              : product.unit
+          %>
+        </span>
+      </a>
+      <div class="fragrance-card-body">
+        <span class="fragrance-card-brand"><%= product.brand || 'Inventra' %></span>
+        <h3>
+          <a href="/products/<%= product._id %>"><%= product.name %></a>
+        </h3>
+        <span class="cell-subtitle"><%= product.sku %></span>
+        <div class="fragrance-card-stock">
+          <span>
+            <strong class="quantity"><%= number(product.quantity) %></strong>
+            <%= product.unit %>
+          </span>
+          <span
+            class="status-badge <%= status === 'In stock' ? 'healthy' : status === 'Low stock' ? 'low' : 'out' %>"
+          >
+            <%= status %>
+          </span>
+        </div>
+        <div class="fragrance-card-price">
+          <span>Selling price</span>
+          <strong>
+            <%=
+              product.pricingPending || product.sellingPriceCentavos == null
+                ? 'Not set'
+                : money(product.sellingPriceCentavos)
+            %>
+          </strong>
+        </div>
+        <div class="fragrance-card-actions">
+          <a href="/products/<%= product._id %>/edit" class="card-edit-link">
+            <%- include('icon', { name: 'edit' }) %>
+            <%= product.pricingPending ? 'Set pricing' : 'Edit details' %>
+          </a>
+          <a
+            href="/movements/new?product=<%= product._id %>"
+            class="icon-button"
+            title="Receive stock"
+            aria-label="Receive stock for <%= product.name %>"
+          >
+            <%- include('icon', { name: 'plus' }) %>
+          </a>
+          <% if (currentUser.role === 'admin') { %>
+            <form
+              action="/products/<%= product._id %>/delete"
+              method="post"
+              data-confirm="Delete this fragrance and its remaining stock? Saved movement history will be kept."
+            >
+              <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+              <button
+                type="submit"
+                class="icon-button delete-button"
+                title="Delete fragrance"
+                aria-label="Delete <%= product.name %>"
+              >
+                <%- include('icon', { name: 'trash' }) %>
+              </button>
+            </form>
+          <% } %>
+        </div>
+      </div>
+    </article>
+  <% }); %>
+</div>
+<% if (!products.length) { %>
+  <div class="empty-state">
+    <%- include('icon', { name: 'bottle' }) %>
+    <h3>No fragrances found</h3>
+    <p>Adjust your filters or add a fragrance to your collection.</p>
+    <a href="/products/new" class="btn btn-primary">Add fragrance</a>
+  </div>
+<% } %>

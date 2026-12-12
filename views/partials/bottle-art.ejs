@@ -1,0 +1,23 @@
+<%
+  const bottleBrand = product.brand || 'Inventra';
+  const bottleVariant =
+    [...bottleBrand].reduce((sum, character) => sum + character.charCodeAt(0), 0) % 4;
+  const bottleMonogram = bottleBrand
+    .split(' ')
+    .map((part) => part.charAt(0))
+    .slice(0, 2)
+    .join('');
+%>
+<div class="bottle-scene bottle-scene-<%= bottleVariant %>" aria-hidden="true">
+  <div class="bottle-orbit"></div>
+  <div class="perfume-bottle bottle-shape-<%= bottleVariant %>">
+    <span class="bottle-cap"></span>
+    <span class="bottle-neck"></span>
+    <div class="bottle-glass">
+      <span class="bottle-label">
+        <strong><%= bottleMonogram %></strong>
+        <span><%= product.concentration || 'PARFUM' %></span>
+      </span>
+    </div>
+  </div>
+</div>

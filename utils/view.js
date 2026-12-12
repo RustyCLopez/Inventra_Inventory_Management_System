@@ -26,6 +26,15 @@ function viewHelpers(req, res, next) {
       : product.quantity <= product.reorderLevel
         ? 'Low stock'
         : 'In stock';
+  res.locals.queryLink = (changes) => {
+    const query = new URLSearchParams();
+    for (const [key, value] of Object.entries(req.query))
+      if (typeof value === 'string' && key !== 'page') query.set(key, value);
+    for (const [key, value] of Object.entries(changes))
+      if (value) query.set(key, value);
+      else query.delete(key);
+    return `${currentPath}?${query}`;
+  };
   res.locals.pageLink = (page) => {
     const query = new URLSearchParams();
     for (const [key, value] of Object.entries(req.query)) {

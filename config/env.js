@@ -11,7 +11,7 @@ function getConfig(overrides = {}) {
     ...overrides,
   };
   if (!config.mongoUri)
-    throw new Error('MONGODB_URI is required. Use npm run demo or configure .env.');
+    throw new Error('MONGODB_URI is required. Use npm run local or configure .env.');
   if (!config.sessionSecret || config.sessionSecret.length < 32)
     throw new Error('SESSION_SECRET must contain at least 32 characters. Run npm run setup.');
   if (!/^[a-f\d]{64}$/i.test(config.encryptionKey || ''))

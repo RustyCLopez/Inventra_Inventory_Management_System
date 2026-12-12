@@ -10,7 +10,7 @@ const User = require('../models/User');
 const sources = [
   [
     Product,
-    'name sku brand volumeMl concentration sellingPriceCentavos description category supplier unit costCentavos quantity reorderLevel updatedAt',
+    'name sku brand volumeMl concentration sellingPriceCentavos pricingPending description category supplier unit costCentavos quantity reorderLevel updatedAt',
   ],
   [Category, 'name description updatedAt'],
   [Supplier, 'name contactPerson email phone address updatedAt'],

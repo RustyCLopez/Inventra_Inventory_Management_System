@@ -22,6 +22,7 @@ exports.index = async (req, res) => {
     totalProducts,
     categoryRecords,
     categoryTotals,
+    brands,
   ] = await Promise.all([
     Product.aggregate([
       { $match: profile },
@@ -30,8 +31,22 @@ exports.index = async (req, res) => {
           _id: null,
           products: { $sum: 1 },
           units: { $sum: '$quantity' },
-          value: { $sum: { $multiply: ['$quantity', '$costCentavos'] } },
-          retailValue: { $sum: { $multiply: ['$quantity', '$sellingPriceCentavos'] } },
+          value: {
+            $sum: {
+              $cond: ['$pricingPending', 0, { $multiply: ['$quantity', '$costCentavos'] }],
+            },
+          },
+          retailValue: {
+            $sum: {
+              $cond: [
+                '$pricingPending',
+                0,
+                { $multiply: ['$quantity', '$sellingPriceCentavos'] },
+              ],
+            },
+          },
+          pendingPrices: { $sum: { $cond: ['$pricingPending', 1, 0] } },
+          out: { $sum: { $cond: [{ $eq: ['$quantity', 0] }, 1, 0] } },
           bottles: { $sum: { $cond: [{ $eq: ['$unit', 'bottle'] }, '$quantity', 0] } },
           low: { $sum: { $cond: [{ $lte: ['$quantity', '$reorderLevel'] }, 1, 0] } },
         },
@@ -57,7 +72,11 @@ exports.index = async (req, res) => {
         $group: {
           _id: {
             day: {
-              $dateToString: { format: '%Y-%m-%d', date: '$createdAt', timezone: 'Asia/Manila' },
+              $dateToString: {
+                format: '%Y-%m-%d',
+                date: '$createdAt',
+                timezone: 'Asia/Manila',
+              },
             },
             type: '$type',
           },
@@ -73,6 +92,7 @@ exports.index = async (req, res) => {
       { $match: profile },
       { $group: { _id: '$category', count: { $sum: 1 }, units: { $sum: '$quantity' } } },
     ]),
+    Product.distinct('brand', profile),
   ]);
   const stats = summary[0] || {
     products: 0,
@@ -81,6 +101,8 @@ exports.index = async (req, res) => {
     low: 0,
     bottles: 0,
     retailValue: 0,
+    pendingPrices: 0,
+    out: 0,
   };
   const fragranceStats = {
     profiles: stats.products,
@@ -118,5 +140,6 @@ exports.index = async (req, res) => {
     lowStock,
     recent,
     chart,
+    brands: brands.sort((a, b) => a.localeCompare(b, 'en')),
   });
 };

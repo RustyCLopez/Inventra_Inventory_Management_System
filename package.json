@@ -12,6 +12,7 @@
     "dev": "node --watch server.js",
     "setup": "node scripts/setup.js",
     "demo": "node scripts/demo.js",
+    "local": "node scripts/demo.js",
     "seed": "node scripts/seed.js",
     "catalog:perfumes": "node scripts/fragrance-catalog.js",
     "create-admin": "node scripts/create-admin.js",

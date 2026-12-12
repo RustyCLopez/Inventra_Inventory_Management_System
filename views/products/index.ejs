@@ -17,10 +17,11 @@
         earlier products
       </a>
     <% } else { %>
-      <span class="subtle-label">A place for every scent</span>
+      <span class="subtle-label">Every bottle, accounted for</span>
     <% } %>
   </div>
   <form action="/products" class="filter-bar fragrance-filters" method="get">
+    <input type="hidden" name="view" value="<%= view %>" />
     <div class="search-field">
       <%- include('../partials/icon', { name: 'search' }) %>
       <input
@@ -67,6 +68,10 @@
       <option value="quantity" <%= sort === 'quantity' ? 'selected' : '' %>>Lowest stock</option>
       <option value="value" <%= sort === 'value' ? 'selected' : '' %>>Highest unit cost</option>
     </select>
+    <select class="form-select" name="pricing" aria-label="Filter by pricing">
+      <option value="">All pricing</option>
+      <option value="pending" <%= pricing === 'pending' ? 'selected' : '' %>>Needs pricing</option>
+    </select>
     <button class="btn btn-outline-secondary" type="submit">Apply</button>
     <%
       if (
@@ -76,14 +81,36 @@
         brand ||
         concentration ||
         catalog !== 'fragrances' ||
-        sort !== 'newest'
+        sort !== 'newest' ||
+        pricing
       ) {
     %>
       <a href="/products" class="reset-link">Reset</a>
     <% } %>
   </form>
+  <div class="catalog-toolbar">
+    <span>Browse the collection</span>
+    <nav class="view-switch" aria-label="Catalog layout">
+      <a
+        href="<%= queryLink({ view: 'grid' }) %>"
+        class="<%= view === 'grid' ? 'selected' : '' %>"
+        <%- view === 'grid' ? 'aria-current="true"' : '' %>
+      >
+        <%- include('../partials/icon', { name: 'grid' }) %>
+        Cards
+      </a>
+      <a
+        href="<%= queryLink({ view: 'table' }) %>"
+        class="<%= view === 'table' ? 'selected' : '' %>"
+        <%- view === 'table' ? 'aria-current="true"' : '' %>
+      >
+        <%- include('../partials/icon', { name: 'list' }) %>
+        Table
+      </a>
+    </nav>
+  </div>
   <div data-live-region="products-results">
-    <%- include('../partials/product-table') %>
+    <%- include(view === 'table' ? '../partials/product-table' : '../partials/fragrance-cards') %>
     <%- include('../partials/pagination') %>
   </div>
 </section>

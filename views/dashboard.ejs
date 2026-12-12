@@ -9,6 +9,53 @@
   })
 %>
 <div data-live-region="dashboard-content">
+  <section class="stockroom-hero" aria-labelledby="stockroom-title">
+    <div class="stockroom-copy">
+      <span class="stockroom-kicker">INVENTRA / THE FRAGRANCE STOCKROOM</span>
+      <h2 id="stockroom-title">
+        A clear view of
+        <br />
+        every scent.
+      </h2>
+      <p>
+        Designer icons, Middle Eastern signatures, and local discoveries. Your collection, under
+        control.
+      </p>
+      <div class="stockroom-links">
+        <a class="btn btn-light" href="/products">
+          Explore the collection
+          <span aria-hidden="true">↗</span>
+        </a>
+        <a href="/movements/new">
+          Receive stock
+          <span aria-hidden="true">→</span>
+        </a>
+      </div>
+      <div class="stockroom-summary">
+        <span>
+          <strong><%= number(brands.length) %></strong>
+          brands
+        </span>
+        <span>
+          <strong><%= number(fragranceStats.bottles) %></strong>
+          bottles on hand
+        </span>
+        <span>
+          <strong><%= number(stats.products) %></strong>
+          fragrances
+        </span>
+      </div>
+    </div>
+    <div class="stockroom-art" aria-hidden="true">
+      <span class="stockroom-seal">I / FRAGRANCE OPERATIONS</span>
+      <%-
+        include('partials/bottle-art', {
+          product: { brand: 'Inventra', concentration: 'COLLECTION' },
+        })
+      %>
+      <span class="stockroom-edition">EVERY BOTTLE HAS A PLACE</span>
+    </div>
+  </section>
   <div class="stats-grid">
     <article class="stat-card">
       <div class="stat-top">
@@ -31,7 +78,7 @@
     </article>
     <article class="stat-card">
       <div class="stat-top">
-        <span>Low stock alerts</span>
+        <span>Needs replenishment</span>
         <span class="stat-icon stat-icon-warm">
           <%- include('partials/icon', { name: 'alert' }) %>
         </span>
@@ -106,9 +153,7 @@
       <% }); %>
     </div>
     <div class="collection-footnote">
-      <span>
-        Starter catalog prices are illustrative. Use your actual supplier costs and selling prices.
-      </span>
+      <span>Stock value includes priced inventory. Record receipts as bottles arrive.</span>
       <% if (fragranceStats.legacyProducts) { %>
         <a href="/products?catalog=all">
           All inventory ·
@@ -118,6 +163,42 @@
       <% } %>
     </div>
   </section>
+  <section class="brand-directory" aria-label="Fragrance brands">
+    <div class="brand-directory-heading">
+      <span class="eyebrow">THE HOUSES</span>
+      <span>
+        <%= number(brands.length) %>
+        brands in your collection
+      </span>
+    </div>
+    <div class="brand-chips">
+      <% brands.forEach((brand) => { %>
+        <a href="/products?brand=<%= encodeURIComponent(brand) %>">
+          <%= brand %>
+          <span aria-hidden="true">↗</span>
+        </a>
+      <% }); %>
+      <% if (!brands.length) { %>
+        <span class="subtle-label">Add your first fragrance to start your brand directory.</span>
+      <% } %>
+    </div>
+  </section>
+  <% if (stats.pendingPrices) { %>
+    <div class="pricing-task">
+      <span class="pricing-task-icon"><%- include('partials/icon', { name: 'wallet' }) %></span>
+      <div>
+        <strong>
+          <%= number(stats.pendingPrices) %>
+          fragrances need pricing
+        </strong>
+        <span>Add purchase costs and selling prices to complete inventory valuation.</span>
+      </div>
+      <a class="btn btn-sm btn-outline-secondary" href="/products?pricing=pending">
+        Set pricing
+        <span aria-hidden="true">→</span>
+      </a>
+    </div>
+  <% } %>
   <div class="dashboard-middle">
     <section class="panel activity-panel">
       <div class="panel-heading">

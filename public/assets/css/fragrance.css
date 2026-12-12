@@ -1,0 +1,738 @@
+/* Inventra fragrance workspace: ink, parchment and warm brass. */
+:root {
+  --canvas: #f5f3ee;
+  --ink: #263c34;
+  --line: #e6e4dc;
+  --muted: #747970;
+}
+.page-content {
+  max-width: 1740px;
+  margin-inline: auto;
+}
+.topbar {
+  background: #faf9f6;
+  border-bottom-color: #e6e4dc;
+}
+.page-heading h1 {
+  letter-spacing: -1.25px;
+  font-weight: 650;
+}
+.eyebrow {
+  color: #8b7956;
+  font-size: 0.625rem;
+  letter-spacing: 1.7px;
+}
+.panel,
+.stat-card {
+  border-color: #e5e3da;
+  box-shadow: 0 3px 15px #342b1d03;
+}
+.stockroom-hero {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr;
+  position: relative;
+  overflow: hidden;
+  margin-bottom: 24px;
+  border-radius: 18px;
+  background: #183d32;
+  color: #efe9d9;
+  border: 1px solid #244b3e;
+}
+.stockroom-copy {
+  padding: 36px 40px 28px;
+  position: relative;
+  z-index: 1;
+}
+.stockroom-kicker {
+  color: #c9b98e;
+  font-size: 0.5625rem;
+  letter-spacing: 2.1px;
+}
+.stockroom-copy h2 {
+  color: #f7f0de;
+  font:
+    400 clamp(2.2rem, 3vw, 3.7rem)/1.07 Georgia,
+    serif;
+  letter-spacing: -1.7px;
+  margin: 18px 0;
+}
+.stockroom-copy > p {
+  color: #becdc1;
+  max-width: 390px;
+  font-size: 0.8125rem;
+  line-height: 1.8;
+}
+.stockroom-links {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  margin: 24px 0 28px;
+}
+.stockroom-links .btn-light {
+  background: #eadcbb;
+  border-color: #eadcbb;
+  color: #263f32;
+  font-size: 0.75rem;
+  gap: 20px;
+}
+.stockroom-links > a:last-child {
+  color: #e8e0c9;
+  font-size: 0.75rem;
+  text-decoration: none;
+}
+.stockroom-links > a:last-child:hover {
+  text-decoration: underline;
+}
+.stockroom-summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px 22px;
+  font-size: 0.6875rem;
+  color: #a7bdae;
+}
+.stockroom-summary strong {
+  color: #eee6d0;
+  font-weight: 600;
+  margin-right: 4px;
+}
+.stockroom-art {
+  position: relative;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(ellipse at 50% 70%, #8c9a7640, transparent 68%);
+  min-height: 330px;
+}
+.stockroom-art::before {
+  content: '';
+  position: absolute;
+  inset: 32px 30px 30px 0;
+  border: 1px solid #b8c3a62b;
+  border-radius: 150px 150px 0 0;
+}
+.stockroom-seal,
+.stockroom-edition {
+  position: absolute;
+  color: #a8bb9c;
+  font-size: 0.5rem;
+  letter-spacing: 2px;
+  z-index: 1;
+}
+.stockroom-seal {
+  top: 32px;
+  right: 25px;
+  writing-mode: vertical-rl;
+}
+.stockroom-edition {
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+.stockroom-art .bottle-scene {
+  background: transparent;
+  width: 100%;
+  height: 280px;
+}
+.stockroom-art .perfume-bottle {
+  transform: scale(1.65) rotate(-9deg);
+}
+.stockroom-art .bottle-orbit {
+  width: 190px;
+  height: 190px;
+  border-color: #d7dcba24;
+}
+.stats-grid {
+  gap: 16px;
+}
+.stat-card {
+  border-radius: 13px;
+  padding: 22px;
+}
+.stat-card > strong {
+  letter-spacing: -1px;
+}
+.collection-heading h2 {
+  letter-spacing: -0.7px;
+}
+.collection-card {
+  border-radius: 14px;
+  transition:
+    transform 0.18s,
+    box-shadow 0.18s;
+}
+.collection-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 7px 18px #392c1510;
+}
+.collection-card-0 {
+  background: #eceee6;
+}
+.collection-card-1 {
+  background: #efe6d6;
+}
+.collection-card-2 {
+  background: #eee4de;
+}
+.brand-directory {
+  padding: 2px 0 25px;
+}
+.brand-directory-heading {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 12px;
+}
+.brand-directory-heading .eyebrow {
+  margin: 0;
+}
+.brand-directory-heading > span:last-child {
+  font-size: 0.6875rem;
+  color: #7c8077;
+}
+.brand-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.brand-chips a {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  border: 1px solid #e0dfd5;
+  background: #faf9f5;
+  color: #48574b;
+  border-radius: 6px;
+  padding: 9px 12px;
+  text-decoration: none;
+  font-size: 0.6875rem;
+}
+.brand-chips a span {
+  color: #969779;
+}
+.brand-chips a:hover {
+  background: #e9ecdf;
+  border-color: #c4cdb7;
+}
+.pricing-task {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  margin-bottom: 26px;
+  border: 1px solid #e5dcc8;
+  background: #faf6ec;
+  border-radius: 12px;
+  padding: 18px 20px;
+}
+.pricing-task-icon {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 9px;
+  background: #eee5d1;
+  color: #907447;
+  flex-shrink: 0;
+}
+.pricing-task > div {
+  flex: 1;
+}
+.pricing-task strong,
+.pricing-task > div > span {
+  display: block;
+}
+.pricing-task strong {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+.pricing-task > div > span {
+  color: #8b806b;
+  font-size: 0.75rem;
+  line-height: 1.5;
+}
+.catalog-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 17px 24px;
+  border-top: 1px solid var(--line);
+}
+.catalog-toolbar > span {
+  color: #828579;
+  font-size: 0.6875rem;
+  letter-spacing: 0.25px;
+}
+.view-switch {
+  display: flex;
+  padding: 3px;
+  border: 1px solid #e5e5dc;
+  border-radius: 7px;
+  background: #f6f6f0;
+}
+.view-switch a {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border-radius: 4px;
+  text-decoration: none;
+  font-size: 0.6875rem;
+  color: #7e8273;
+}
+.view-switch .selected {
+  background: #fff;
+  color: #2c503c;
+  box-shadow: 0 1px 3px #263f3212;
+}
+.view-switch .icon {
+  width: 14px;
+  height: 14px;
+}
+.fragrance-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 18px;
+  padding: 0 24px 24px;
+}
+.fragrance-card {
+  border: 1px solid #e7e5db;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #fff;
+  min-width: 0;
+  transition:
+    border-color 0.18s,
+    box-shadow 0.18s;
+}
+.fragrance-card:hover {
+  border-color: #b9c4ae;
+  box-shadow: 0 5px 15px #263f3209;
+}
+.fragrance-card-art {
+  display: block;
+  position: relative;
+  text-decoration: none;
+}
+.bottle-scene {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 175px;
+  overflow: hidden;
+  background: #eaece6;
+}
+.bottle-scene-1 {
+  background: #efe6da;
+}
+.bottle-scene-2 {
+  background: #e9e1db;
+}
+.bottle-scene-3 {
+  background: #e4e8e8;
+}
+.bottle-orbit {
+  position: absolute;
+  width: 126px;
+  height: 126px;
+  border: 1px solid #536f5020;
+  border-radius: 50%;
+}
+.bottle-orbit::after {
+  content: '';
+  position: absolute;
+  inset: 9px;
+  border: 1px solid #536f5015;
+  border-radius: 50%;
+}
+.perfume-bottle {
+  position: relative;
+  width: 66px;
+  height: 110px;
+  filter: drop-shadow(9px 10px 7px #302f2729);
+  transform: rotate(-4deg);
+  transition: transform 0.25s;
+}
+.fragrance-card-art:hover .perfume-bottle {
+  transform: rotate(2deg) translateY(-3px);
+}
+.bottle-cap {
+  position: absolute;
+  z-index: 2;
+  top: 0;
+  left: 17px;
+  width: 32px;
+  height: 22px;
+  border-radius: 4px 4px 1px 1px;
+  background: linear-gradient(90deg, #21392d, #4a5c45 55%, #21392d);
+  border: 1px solid #183329;
+}
+.bottle-neck {
+  position: absolute;
+  top: 21px;
+  left: 23px;
+  width: 20px;
+  height: 11px;
+  background: linear-gradient(90deg, #927849, #dec998, #927849);
+}
+.bottle-glass {
+  position: absolute;
+  top: 30px;
+  bottom: 0;
+  width: 100%;
+  border-radius: 8px 8px 5px 5px;
+  border: 2px solid #e5d4a8;
+  background: linear-gradient(105deg, #ded2a3b3, #b9b787d9 25%, #a5ad78eb 75%, #e5d9b7);
+  box-shadow:
+    inset 4px 0 1px #fff7,
+    inset -4px 0 1px #3e4d2722,
+    inset 0 -5px 2px #fff5;
+}
+.bottle-label {
+  position: absolute;
+  top: 22%;
+  left: 12%;
+  width: 76%;
+  padding: 9px 2px 8px;
+  border: 1px solid #9c927445;
+  background: #f4efdfed;
+  color: #3d4939;
+  text-align: center;
+}
+.bottle-label strong {
+  display: block;
+  font:
+    400 20px/1 Georgia,
+    serif;
+  letter-spacing: 2px;
+  margin-bottom: 5px;
+}
+.bottle-label > span {
+  display: block;
+  font-size: 4px;
+  letter-spacing: 1.2px;
+}
+.bottle-shape-1 .bottle-glass {
+  background: linear-gradient(105deg, #e3c192, #b88e56 60%, #e1c39b);
+  border-color: #d5bd8e;
+}
+.bottle-shape-1 .bottle-cap {
+  background: linear-gradient(90deg, #67472c, #a98251, #67472c);
+  border-color: #765735;
+}
+.bottle-shape-2 {
+  width: 74px;
+}
+.bottle-shape-2 .bottle-glass {
+  border-radius: 20px 20px 7px 7px;
+  background: linear-gradient(105deg, #d2a391, #a97660 65%, #e4c1a7);
+  border-color: #d7b9a1;
+}
+.bottle-shape-2 .bottle-cap {
+  left: 22px;
+  background: linear-gradient(90deg, #594031, #806352, #594031);
+  border-color: #654738;
+}
+.bottle-shape-2 .bottle-neck {
+  left: 28px;
+}
+.bottle-shape-3 .bottle-glass {
+  background: linear-gradient(105deg, #a1b2ad, #597871 65%, #a9beb2);
+  border-color: #adc4b6;
+}
+.bottle-shape-3 .bottle-cap {
+  background: linear-gradient(90deg, #1b3031, #3b5350, #1b3031);
+  border-color: #1b3031;
+}
+.bottle-size-tag {
+  position: absolute;
+  bottom: 10px;
+  right: 10px;
+  font-size: 0.5625rem;
+  color: #526050;
+  background: #ffffffc9;
+  padding: 4px 6px;
+  border: 1px solid #ffffff80;
+  border-radius: 4px;
+}
+.fragrance-card-body {
+  padding: 17px 16px 0;
+}
+.fragrance-card-brand {
+  display: block;
+  font-size: 0.5625rem;
+  text-transform: uppercase;
+  letter-spacing: 1.2px;
+  color: #91815f;
+  line-height: 1.5;
+}
+.fragrance-card h3 {
+  font:
+    400 1.0625rem/1.3 Georgia,
+    serif;
+  margin: 6px 0 7px;
+  min-height: 44px;
+  overflow-wrap: anywhere;
+}
+.fragrance-card h3 a {
+  text-decoration: none;
+  color: #263e32;
+}
+.fragrance-card h3 a:hover {
+  text-decoration: underline;
+}
+.fragrance-card .cell-subtitle {
+  font-size: 0.5625rem;
+  letter-spacing: 0.3px;
+  color: #92978b;
+}
+.fragrance-card-stock {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin: 16px 0 13px;
+}
+.fragrance-card-stock > span:first-child {
+  color: #86907e;
+  font-size: 0.625rem;
+}
+.fragrance-card-stock .quantity {
+  font-size: 1rem;
+  color: #344b38;
+  margin-right: 2px;
+}
+.fragrance-card-stock .status-badge {
+  font-size: 0.5625rem;
+  padding: 4px 6px;
+}
+.fragrance-card-price {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.6875rem;
+  border-top: 1px solid #efeee7;
+  padding: 12px 0;
+}
+.fragrance-card-price > span {
+  color: #8a8b7d;
+}
+.fragrance-card-price strong {
+  font-weight: 600;
+  color: #526046;
+}
+.fragrance-card-actions {
+  display: flex;
+  gap: 3px;
+  align-items: center;
+  border-top: 1px solid #efeee7;
+  padding: 8px 0;
+}
+.card-edit-link {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-right: auto;
+  text-decoration: none;
+  font-size: 0.625rem;
+  color: #6c7e61;
+}
+.card-edit-link .icon {
+  width: 13px;
+  height: 13px;
+}
+.fragrance-card-actions form,
+.table-actions form {
+  display: inline-flex;
+  margin: 0;
+}
+.fragrance-card-actions .icon-button {
+  height: 29px;
+  width: 27px;
+}
+.fragrance-card-actions .icon {
+  width: 15px;
+  height: 15px;
+}
+.table-actions {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 2px;
+}
+.delete-button {
+  color: #a67665;
+}
+.delete-button:hover {
+  background: #fcf0eb;
+  color: #a34031;
+}
+.sidebar {
+  background: linear-gradient(165deg, #1c4034, #122f27);
+  border-radius: 16px;
+  border-color: #315244;
+}
+.sidebar .brand {
+  font-family: Georgia, serif;
+  font-weight: 400;
+  letter-spacing: -1.3px;
+}
+.sidebar .brand-mark {
+  transform: none;
+  border-radius: 9px;
+  background: #e1d1a7;
+}
+.sidebar .brand-mark .icon {
+  transform: none;
+}
+.sidebar .nav-item.active {
+  background: #dfd1ad;
+  border-radius: 8px;
+}
+.sidebar .nav-item {
+  border-radius: 8px;
+}
+.sidebar-quick-add {
+  border-style: solid;
+  border-color: #44614b;
+  background: #b4c19a06;
+}
+.login-story {
+  background: #173c30;
+}
+.story-content h1 {
+  font-family: Georgia, serif;
+  font-weight: 400;
+  letter-spacing: -1.5px;
+}
+.login-form-panel {
+  background: #faf9f5;
+}
+.login-form-wrap h2 {
+  font-family: Georgia, serif;
+  font-weight: 400;
+  font-size: 2.5rem;
+}
+@media (min-width: 1550px) {
+  .fragrance-grid {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+@media (max-width: 1200px) {
+  .fragrance-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+  }
+  .stockroom-copy {
+    padding: 30px 28px;
+  }
+  .stockroom-links {
+    gap: 15px;
+    flex-wrap: wrap;
+  }
+  .stockroom-art {
+    min-height: 310px;
+  }
+}
+@media (max-width: 1000px) {
+  .fragrance-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .stockroom-hero {
+    grid-template-columns: 1fr;
+  }
+  .stockroom-art {
+    display: none;
+  }
+  .stockroom-copy h2 br {
+    display: none;
+  }
+  .stockroom-copy > p {
+    max-width: 520px;
+  }
+}
+@media (max-width: 760px) {
+  .stockroom-copy {
+    padding: 25px 23px;
+  }
+  .stockroom-copy h2 {
+    font-size: 2.5rem;
+  }
+  .stockroom-links {
+    margin: 20px 0;
+  }
+  .fragrance-grid {
+    padding: 0 16px 16px;
+    gap: 12px;
+  }
+  .fragrance-card-body {
+    padding: 14px 12px 0;
+  }
+  .catalog-toolbar {
+    padding-inline: 16px;
+  }
+  .pricing-task {
+    flex-wrap: wrap;
+    padding: 15px;
+  }
+  .pricing-task > div {
+    min-width: 180px;
+  }
+  .pricing-task .btn {
+    margin-left: 52px;
+  }
+  .brand-directory-heading {
+    flex-wrap: wrap;
+    gap: 7px 14px;
+  }
+}
+@media (max-width: 430px) {
+  .fragrance-grid {
+    grid-template-columns: 1fr;
+  }
+  .fragrance-card {
+    display: grid;
+    grid-template-columns: 105px minmax(0, 1fr);
+  }
+  .fragrance-card-art,
+  .fragrance-card .bottle-scene {
+    height: 100%;
+    min-height: 230px;
+  }
+  .fragrance-card .perfume-bottle {
+    transform: scale(0.8);
+  }
+  .fragrance-card .bottle-size-tag {
+    right: 5px;
+    left: 5px;
+    text-align: center;
+    bottom: 9px;
+    font-size: 0.5rem;
+  }
+  .fragrance-card h3 {
+    min-height: 0;
+  }
+  .fragrance-card-stock {
+    margin-top: 13px;
+  }
+  .catalog-toolbar > span {
+    display: none;
+  }
+  .catalog-toolbar {
+    justify-content: flex-end;
+  }
+  .stockroom-copy h2 {
+    font-size: 2.15rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .collection-card,
+  .perfume-bottle,
+  .fragrance-card {
+    transition: none;
+  }
+  .collection-card:hover,
+  .fragrance-card-art:hover .perfume-bottle {
+    transform: none;
+  }
+}

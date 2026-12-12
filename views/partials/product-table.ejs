@@ -48,9 +48,15 @@
             <strong class="quantity"><%= number(product.quantity) %></strong>
             <span class="unit-label"><%= product.unit %></span>
           </td>
-          <td class="tabular"><%= money(product.costCentavos) %></td>
+          <td class="tabular">
+            <%= product.pricingPending ? 'Not set' : money(product.costCentavos) %>
+          </td>
           <td class="tabular retail-price">
-            <%= product.sellingPriceCentavos != null ? money(product.sellingPriceCentavos) : 'Not set' %>
+            <%=
+              !product.pricingPending && product.sellingPriceCentavos != null
+                ? money(product.sellingPriceCentavos)
+                : 'Not set'
+            %>
           </td>
           <td>
             <span
@@ -60,14 +66,33 @@
             </span>
           </td>
           <td class="text-end">
-            <a
-              href="/products/<%= product._id %>/edit"
-              class="icon-button"
-              aria-label="Edit <%= product.name %>"
-              title="Edit product"
-            >
-              <%- include('icon', { name: 'edit' }) %>
-            </a>
+            <div class="table-actions">
+              <a
+                href="/products/<%= product._id %>/edit"
+                class="icon-button"
+                aria-label="Edit <%= product.name %>"
+                title="Edit product"
+              >
+                <%- include('icon', { name: 'edit' }) %>
+              </a>
+              <% if (currentUser.role === 'admin') { %>
+                <form
+                  action="/products/<%= product._id %>/delete"
+                  method="post"
+                  data-confirm="Delete this fragrance and its remaining stock? Saved movement history will be kept."
+                >
+                  <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+                  <button
+                    type="submit"
+                    class="icon-button delete-button"
+                    title="Delete fragrance"
+                    aria-label="Delete <%= product.name %>"
+                  >
+                    <%- include('icon', { name: 'trash' }) %>
+                  </button>
+                </form>
+              <% } %>
+            </div>
           </td>
         </tr>
       <% }); %>

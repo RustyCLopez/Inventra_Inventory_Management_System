@@ -8,33 +8,28 @@ A full-stack perfume inventory application for the Node.js final activity. Manag
 
 **Live application:** https://inventory-management-inventra.vercel.app
 
-## Run the local demo
+## Run locally
 
 Install Node.js 22.12 or newer, then open a terminal in this folder:
 
 ```powershell
-npm install
-npm run demo
+npm.cmd install
+npm.cmd run setup
 ```
 
-Open **http://localhost:3000**. The demo starts a local MongoDB replica set, generates an ignored `.env` with random secrets, and adds fictional perfume sample data to an empty demo database. The initial MongoDB binary download needs an internet connection. Subsequent runs reuse the binary in `.cache/mongodb-binaries`.
+Configure `MONGODB_URI` in the ignored `.env` with your Atlas connection string, then run:
 
-| Role  | Email                | Password      |
-| ----- | -------------------- | ------------- |
-| Admin | `admin@inventra.com` | `Admin@12345` |
-| Staff | `staff@inventra.com` | `Staff@12345` |
+```powershell
+npm.cmd start
+```
 
-These credentials belong only to the local fictional demo. The live application uses separately secured Admin and Staff accounts; the passwords above are not the current production credentials. The login page does not display credentials.
-
-Keep the terminal open while testing. Press Ctrl+C to stop the app. Demo records are saved under `.data/mongodb`; starting the demo again preserves existing records. Keep your `.env` encryption key to read previously saved supplier notes.
-
-If PowerShell blocks `npm.ps1`, use `npm.cmd` in place of `npm`.
+Open **http://localhost:3000**. To use a separate local MongoDB replica set for development, run `npm.cmd run local`. Its data stays in `.data/mongodb`; it does not connect to Atlas. On an empty local database it creates development accounts (`admin@inventra.com` / `Admin@12345`, `staff@inventra.com` / `Staff@12345`) and the zero-stock catalog. These are not production credentials. Keep the existing encryption key to read saved supplier notes.
 
 ## Features
 
 - Fragrance profiles with brand, bottle size in mL, concentration, supplier, purchase cost, selling price, and stock quantity. Prices are stored as integer centavos.
-- Three starter collections: Designer Fragrances, Middle Eastern Perfumes, and Local Fragrances. Categories still support normal CRUD and populated relationships.
-- Brand/concentration search and filters, fragrance-only dashboard totals, and collection counts. **All inventory** keeps older generic records accessible without relabeling their units or changing stock history.
+- Three fragrance collections: Designer Fragrances, Middle Eastern Perfumes, and Local Fragrances. Categories still support normal CRUD and populated relationships.
+- Card and table catalog views, direct Admin delete controls, a pending-price filter, brand/concentration search and filters, fragrance-only dashboard totals, and collection counts. **All inventory** keeps older generic records accessible without relabeling their units or changing stock history.
 - Product, category, and supplier CRUD, including details and edit pages.
 - Initial stock on Add Product: a positive opening quantity saves the product balance and matching stock-in record together; zero creates an empty product.
 - Product search by name or SKU, category and stock filters, sorting, and pagination.
@@ -59,15 +54,15 @@ The default catalog contains complete fragrance profiles. New fragrances require
 
 Dashboard counts, inventory cost, retail value and the three collection cards describe fragrance profiles. The stock movement history and activity chart retain all earlier inventory events. Older generic records stay available under **All inventory**; leaving all profile fields blank on an older record preserves it. Completing its profile is an explicit edit, and never changes its stock quantity automatically. Selling prices are listed retail prices, not recorded sales revenue.
 
-Fresh local demos contain nine fictional fragrances from Maison Solenne, Sahra Atelier and Amihan Studio. These names, scent descriptions, suppliers, prices and quantities are demonstration data. They are not real designer products, authenticity claims or current market quotations. Fresh-demo opening quantities are recorded through normal stock movements.
-
-To add the same starter catalog alongside an existing database:
+The managed brand catalog contains **39 fragrances: 18 designer, 18 Middle Eastern, and 3 local**, across 12 brands. Imports use **zero stock** and **pricing pending**. Pending costs and selling prices display as **Not set**, rather than implying a free product. Edit a fragrance to set actual prices; record stock-in for actual deliveries. Pending-price products are excluded from inventory valuation until pricing is entered.
 
 ```powershell
 npm.cmd run catalog:perfumes -- --allow-existing
 ```
 
-This explicit import adds three categories, three fictional suppliers and up to nine sample fragrances at **zero stock**, then skips existing SKUs on repeat runs. It preserves existing products, quantities, prices, accounts, private supplier notes and stock history. It does not run automatically at startup or recreate deleted examples during normal use. Use stock-in to record actual deliveries.
+This explicit, repeatable import adds missing category and sourcing records, skips existing SKUs, and preserves stock, account credentials, customized products, supplier notes and movements. Sourcing records have blank contact details and are explicitly marked **supplier pending**; replace them with verified supplier details. Importing a brand does not establish a supplier relationship. The import never runs automatically at application startup.
+
+Catalog names and bottle variants were checked against brand references: [Dior](https://www.dior.com/en_int/beauty/products/sauvage-eau-de-parfum-Y0785220.html), [Chanel](https://www.chanel.com/gb/fragrance/p/107360/bleu-de-chanel-eau-de-parfum-spray/), [YSL](https://www.yslbeautyus.com/fragrance/mens-fragrance/myslf-eau-de-parfum/WW-51115YSL.html), [Versace](https://www.versace.com/us/en/fragrances/), [Armani](https://www.armani.com/en-us/giorgio-armani/fragrances/acqua-di-gio/), [Prada](https://www.prada-beauty.com/fragrance/), [Lattafa](https://lattafa.com/product/khamrah/), [Afnan](https://afnan.com/products/9-pm), [Armaf](https://armaf.com/products/club-de-nuit-milestone), [Rasasi](https://rasasionline.com/products/hawas-for-him), [Al Haramain](https://shop.alharamainperfumes.com/default/collection.html), and [Scentsmith](https://scentsmithperfumery.com/collections/all). No supplier quotations or retail prices are imported from these sites.
 
 ## Activity requirements
 
@@ -76,14 +71,14 @@ The final-activity requirements are implemented in the following parts of the sy
 | Requirement                                   | Implementation                                                                                                                                                                                                                                                                          |
 | --------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Required technologies                         | Node.js/Express, MongoDB Atlas/Mongoose, EJS/Bootstrap, express-session/connect-mongo, bcryptjs, Git/GitHub, and Vercel.                                                                                                                                                                |
-| Related collections and sample data           | Five business models plus MongoDB sessions; Product references Category/Supplier, movements reference Product/User, and the seed uses fictional records. See [models](models) and [seed](scripts/seed.js).                                                                              |
+| Related collections and sample data           | Five business models plus MongoDB sessions; Product references Category/Supplier, movements reference Product/User, and isolated tests use synthetic records; the operational catalog starts at zero stock. See [models](models) and [seed](scripts/seed.js).                                                                              |
 | CRUD, forms, details, and validation          | Products, categories, and suppliers have create/list/details/edit/delete routes. Server validation returns form errors; deleting records requires confirmation and preserves referenced records/history. See [controllers](controllers) and [inventory service](services/inventory.js). |
 | At least two useful additional features       | Keyword search, category/stock filters, sorting, pagination, dashboard totals, low-stock alerts, and stock history.                                                                                                                                                                     |
 | Login, logout, persistent sessions, and roles | MongoDB-backed sessions, session regeneration/destruction, private-route middleware, and distinct Admin/Staff permissions. See [authentication](controllers/authController.js), [middleware](middleware/auth.js), and [session configuration](app.js).                                  |
 | Password protection and encryption            | bcrypt with 12 rounds and `bcrypt.compare()`, HTTPS production cookies, AES-256-GCM supplier notes, and environment-managed secrets. See [encryption](utils/encryption.js).                                                                                                             |
 | Required pages                                | Login, overview, searchable listings, create/edit forms, populated product details, team management, logout, and access-denied/error pages are implemented in [EJS views](views).                                                                                                       |
 | GitHub, deployment, and setup documentation   | Repository and live URL appear above; local setup, collections, account roles, and environment variables are documented here and in the [Vercel guide](docs/VERCEL_SETUP.md).                                                                                                           |
-| Individual understanding check                | Readable schemas, controllers, middleware, and EJS support the small code changes and explanations in the [live demo guide](docs/PRESENTATION.md#understanding-check-answers). This remains an individual explanation task.                                                             |
+| Individual understanding check                | Readable schemas, controllers, middleware, and EJS support the small code changes and explanations in the [presentation guide](docs/PRESENTATION.md#understanding-check-answers). This remains an individual explanation task.                                                             |
 
 ## Permissions
 
@@ -115,7 +110,7 @@ services/                Inventory transactions and initialization
 utils/                   Input validation, encryption, errors, and view helpers
 views/                   EJS pages and shared partials
 public/assets/           CSS, JavaScript, and SVG icons
-scripts/                 Setup, fictional demo, seed, and syntax checks
+scripts/                 Setup, local database runner, catalog import, and syntax checks
 tests/                   MongoDB-backed integration tests
 docs/                    Deployment, lecture mapping, and presentation guide
 vercel.json              Function routing and template inclusion
@@ -150,7 +145,7 @@ npm start
 
 An initial administrator is created only when there are no existing users. Once it exists, remove `ADMIN_PASSWORD` from the environment and create any further accounts through **Team & access**. `npm run create-admin` is an alternative for an empty database.
 
-For a separate development database that needs fictional sample data, run `npm run seed` while `NODE_ENV=development`. Seeding skips a database that already contains application records. Production seeding is disabled.
+For a separate, empty development database that needs initial accounts and the fragrance catalog, run `npm run seed` while `NODE_ENV=development`. Seeding skips a database that already contains application records. Production seeding is disabled.
 
 ### Environment variables
 
@@ -171,7 +166,7 @@ Login compares a password using `bcrypt.compare()`. Passwords use irreversible h
 
 Supplier notes use reversible authenticated encryption. The stored envelope is `v1:iv:authenticationTag:ciphertext`; the encryption key stays in the environment. Each encryption generates a fresh 12-byte IV and a 16-byte authentication tag. Tampering or a wrong key causes decryption to fail. Staff queries exclude the encrypted field and cannot overwrite it through submitted form fields.
 
-The classroom login limiter is per running function instance. For a public production service, configure Vercel Firewall or a shared rate-limit store so limits also apply across separate instances.
+The application login limiter is per running function instance. For a public production service, configure Vercel Firewall or a shared rate-limit store so limits also apply across separate instances.
 
 ## Verification
 
@@ -209,6 +204,6 @@ Browser screenshot review requires a working computer-use host; HTTP and automat
 
 - [Vercel and MongoDB Atlas setup](docs/VERCEL_SETUP.md)
 - [Where the instructor's lessons appear in the code](docs/LECTURE_MAPPING.md)
-- [Live demo flow and explanation guide](docs/PRESENTATION.md)
+- [Presentation flow and explanation guide](docs/PRESENTATION.md)
 
 The live project runs on Vercel with Node.js 26.x and a Singapore (`sin1`) function, backed by MongoDB Atlas. Follow the Vercel guide when changing hosting settings or setting up a separate deployment.

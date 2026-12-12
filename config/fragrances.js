@@ -1,4 +1,3 @@
-// Optional product metadata: an empty concentration keeps existing catalog items valid.
 const CONCENTRATIONS = Object.freeze([
   '',
   'EDC',
@@ -16,86 +15,92 @@ const FRAGRANCE_CATEGORIES = Object.freeze([
   'Local Fragrances',
 ]);
 
-// All names, descriptions, costs, selling prices and opening quantities below are fictional demo data.
-// These examples do not represent real retailers, product authenticity or current prices.
-// Opening quantities are for a fresh local demo only; importing into existing data uses zero stock.
-const FICTIONAL_BRANDS = Object.freeze([
-  {
-    name: 'Maison Solenne',
-    categoryName: FRAGRANCE_CATEGORIES[0],
-    description: 'A fictional designer-style fragrance brand for the Inventra demonstration.',
-  },
-  {
-    name: 'Sahra Atelier',
-    categoryName: FRAGRANCE_CATEGORIES[1],
-    description: 'A fictional Middle Eastern-style fragrance brand for the Inventra demonstration.',
-  },
-  {
-    name: 'Amihan Studio',
-    categoryName: FRAGRANCE_CATEGORIES[2],
-    description: 'A fictional local fragrance brand for the Inventra demonstration.',
-  },
-]);
+// Brand references identify catalog variants, not stock, purchase prices or a
+// supplier relationship. Quantities and prices must come from actual receipts.
+const CATALOG_REFERENCES = Object.freeze({
+  Dior: 'https://www.dior.com/en_int/beauty/fragrance',
+  Chanel: 'https://www.chanel.com/gb/fragrance/',
+  'Yves Saint Laurent': 'https://www.yslbeautyus.com/fragrance/',
+  Versace: 'https://www.versace.com/us/en/fragrances/',
+  'Giorgio Armani': 'https://www.armani.com/en-us/giorgio-armani/fragrances/',
+  Prada: 'https://www.prada-beauty.com/fragrance/',
+  Lattafa: 'https://lattafa.com/shop/',
+  Afnan: 'https://afnan.com/collections/all',
+  Armaf: 'https://armaf.com/collections/club-de-nuit',
+  Rasasi: 'https://rasasionline.com/products/hawas-for-him',
+  'Al Haramain': 'https://shop.alharamainperfumes.com/default/collection.html',
+  Scentsmith: 'https://scentsmithperfumery.com/collections/all',
+});
 
-const SAMPLE_FRAGRANCES = Object.freeze([
-  {
-    name: 'Linen Aura', sku: 'DSG-SOL-001', brand: 'Maison Solenne',
-    categoryName: FRAGRANCE_CATEGORIES[0], concentration: 'EDT', volumeMl: 100,
-    unit: 'bottle', costCentavos: 125000, sellingPriceCentavos: 180000, reorderLevel: 5, initialStock: 18,
-    description: 'Fictional fragrance with imagined citrus, clean linen and soft musk notes.',
-  },
-  {
-    name: 'Velvet Muse', sku: 'DSG-SOL-002', brand: 'Maison Solenne',
-    categoryName: FRAGRANCE_CATEGORIES[0], concentration: 'EDP', volumeMl: 50,
-    unit: 'bottle', costCentavos: 145000, sellingPriceCentavos: 210000, reorderLevel: 5, initialStock: 4,
-    description: 'Fictional fragrance with imagined rose, iris and warm vanilla notes.',
-  },
-  {
-    name: 'Midnight Atelier', sku: 'DSG-SOL-003', brand: 'Maison Solenne',
-    categoryName: FRAGRANCE_CATEGORIES[0], concentration: 'Parfum', volumeMl: 75,
-    unit: 'bottle', costCentavos: 175000, sellingPriceCentavos: 255000, reorderLevel: 4, initialStock: 9,
-    description: 'Fictional fragrance with imagined cedar, vetiver and amber notes.',
-  },
-  {
-    name: 'Saffron Dunes', sku: 'MEA-SAH-001', brand: 'Sahra Atelier',
-    categoryName: FRAGRANCE_CATEGORIES[1], concentration: 'EDP', volumeMl: 100,
-    unit: 'bottle', costCentavos: 85000, sellingPriceCentavos: 125000, reorderLevel: 5, initialStock: 15,
-    description: 'Fictional fragrance with imagined saffron, cardamom and dry wood notes.',
-  },
-  {
-    name: 'Amber Crescent', sku: 'MEA-SAH-002', brand: 'Sahra Atelier',
-    categoryName: FRAGRANCE_CATEGORIES[1], concentration: 'Extrait', volumeMl: 50,
-    unit: 'bottle', costCentavos: 110000, sellingPriceCentavos: 160000, reorderLevel: 4, initialStock: 3,
-    description: 'Fictional fragrance with imagined amber, resin and vanilla notes.',
-  },
-  {
-    name: 'Oud Reverie', sku: 'MEA-SAH-003', brand: 'Sahra Atelier',
-    categoryName: FRAGRANCE_CATEGORIES[1], concentration: 'Perfume Oil', volumeMl: 12,
-    unit: 'bottle', costCentavos: 65000, sellingPriceCentavos: 95000, reorderLevel: 4, initialStock: 8,
-    description: 'Fictional fragrance oil with imagined oud, sandalwood and spice notes.',
-  },
-  {
-    name: 'Calamansi Dawn', sku: 'LOC-AMH-001', brand: 'Amihan Studio',
-    categoryName: FRAGRANCE_CATEGORIES[2], concentration: 'EDC', volumeMl: 100,
-    unit: 'bottle', costCentavos: 35000, sellingPriceCentavos: 55000, reorderLevel: 6, initialStock: 24,
-    description: 'Fictional fragrance with imagined calamansi, green leaves and light musk notes.',
-  },
-  {
-    name: 'Sampaguita Rain', sku: 'LOC-AMH-002', brand: 'Amihan Studio',
-    categoryName: FRAGRANCE_CATEGORIES[2], concentration: 'EDP', volumeMl: 50,
-    unit: 'bottle', costCentavos: 48000, sellingPriceCentavos: 75000, reorderLevel: 5, initialStock: 12,
-    description: 'Fictional fragrance with imagined white flowers, tea and soft wood notes.',
-  },
-  {
-    name: 'Island Linen', sku: 'LOC-AMH-003', brand: 'Amihan Studio',
-    categoryName: FRAGRANCE_CATEGORIES[2], concentration: 'Body Mist', volumeMl: 150,
-    unit: 'bottle', costCentavos: 25000, sellingPriceCentavos: 40000, reorderLevel: 6, initialStock: 0,
-    description: 'Fictional body mist with imagined coconut water, sea air and clean musk notes.',
-  },
-]);
+// [SKU, brand, fragrance name, concentration, bottle size in mL]
+const designer = [
+  ['DSG-DIO-001', 'Dior', 'Sauvage', 'EDP', 100],
+  ['DSG-DIO-002', 'Dior', 'Dior Homme Intense', 'EDP', 100],
+  ['DSG-DIO-003', 'Dior', "J'adore", 'EDP', 100],
+  ['DSG-CHA-001', 'Chanel', 'Bleu de Chanel', 'EDP', 100],
+  ['DSG-CHA-002', 'Chanel', 'Coco Mademoiselle', 'EDP', 100],
+  ['DSG-YSL-001', 'Yves Saint Laurent', 'Y', 'EDP', 100],
+  ['DSG-YSL-002', 'Yves Saint Laurent', 'MYSLF', 'EDP', 100],
+  ['DSG-YSL-003', 'Yves Saint Laurent', 'Libre', 'EDP', 90],
+  ['DSG-VER-001', 'Versace', 'Eros', 'EDT', 100],
+  ['DSG-VER-002', 'Versace', 'Dylan Blue Pour Homme', 'EDT', 100],
+  ['DSG-VER-003', 'Versace', 'Bright Crystal', 'EDT', 90],
+  ['DSG-VER-004', 'Versace', 'Dylan Purple', 'EDP', 100],
+  ['DSG-ARM-001', 'Giorgio Armani', 'Acqua di Gio', 'EDP', 100],
+  ['DSG-ARM-002', 'Giorgio Armani', 'Stronger With You Intensely', 'EDP', 100],
+  ['DSG-ARM-003', 'Giorgio Armani', 'Si', 'EDP', 100],
+  ['DSG-PRA-001', 'Prada', 'Luna Rossa Carbon', 'EDT', 100],
+  ['DSG-PRA-002', 'Prada', 'Luna Rossa Ocean', 'EDP', 100],
+  ['DSG-PRA-003', 'Prada', 'Paradoxe', 'EDP', 90],
+];
+const middleEastern = [
+  ['MEA-LAT-001', 'Lattafa', 'Khamrah', 'EDP', 100],
+  ['MEA-LAT-002', 'Lattafa', 'Khamrah Qahwa', 'EDP', 100],
+  ['MEA-LAT-003', 'Lattafa', 'Asad', 'EDP', 100],
+  ['MEA-LAT-004', 'Lattafa', 'Yara', 'EDP', 100],
+  ['MEA-LAT-005', 'Lattafa', "Bade'e Al Oud Oud for Glory", 'EDP', 100],
+  ['MEA-LAT-006', 'Lattafa', 'Fakhar Black', 'EDP', 100],
+  ['MEA-AFN-001', 'Afnan', '9 PM', 'EDP', 100],
+  ['MEA-AFN-002', 'Afnan', '9 AM Dive', 'EDP', 100],
+  ['MEA-AFN-003', 'Afnan', 'Turathi Blue', 'EDP', 90],
+  ['MEA-AFN-004', 'Afnan', 'Supremacy Not Only Intense', 'Extrait', 100],
+  ['MEA-ARF-001', 'Armaf', 'Club de Nuit Intense Man', 'EDT', 105],
+  ['MEA-ARF-002', 'Armaf', 'Club de Nuit Untold', 'EDP', 105],
+  ['MEA-ARF-003', 'Armaf', 'Club de Nuit Sillage', 'EDP', 105],
+  ['MEA-ARF-004', 'Armaf', 'Club de Nuit Milestone', 'EDP', 105],
+  ['MEA-RAS-001', 'Rasasi', 'Hawas for Him', 'EDP', 100],
+  ['MEA-HAR-001', 'Al Haramain', 'Amber Oud Gold Edition', 'EDP', 120],
+  ['MEA-HAR-002', 'Al Haramain', 'Detour Noir', 'EDP', 100],
+  ['MEA-LAT-007', 'Lattafa', 'Yara Tous', 'EDP', 100],
+];
+const local = [
+  ['LOC-SCT-101', 'Scentsmith', '101 Bergamot Patchouli', 'EDP', 100],
+  ['LOC-SCT-102', 'Scentsmith', '102 Mandarin Amber', 'EDP', 100],
+  ['LOC-SCT-108', 'Scentsmith', '108 Neroli Sandalwood', 'EDP', 100],
+];
 
-// A fresh query object prevents one request's search/category filters changing another's scope.
-// The default fragrance catalog includes complete profiles; ?catalog=all retains legacy access.
+const FRAGRANCE_CATALOG = Object.freeze(
+  [designer, middleEastern, local].flatMap((rows, categoryIndex) =>
+    rows.map(([sku, brand, name, concentration, volumeMl]) =>
+      Object.freeze({
+        sku,
+        brand,
+        name,
+        concentration,
+        volumeMl,
+        categoryName: FRAGRANCE_CATEGORIES[categoryIndex],
+        unit: 'bottle',
+        reorderLevel: 5,
+        costCentavos: 0,
+        sellingPriceCentavos: 0,
+        pricingPending: true,
+        description: `${brand} ${name}. ${volumeMl} mL ${concentration} bottle.`,
+      })
+    )
+  )
+);
+
+// A new query object prevents request filters from changing another request.
 function fragranceFilter() {
   return {
     brand: { $type: 'string', $regex: /\S/ },
@@ -106,5 +111,9 @@ function fragranceFilter() {
 }
 
 module.exports = {
-  CONCENTRATIONS, FRAGRANCE_CATEGORIES, FICTIONAL_BRANDS, SAMPLE_FRAGRANCES, fragranceFilter,
+  CONCENTRATIONS,
+  FRAGRANCE_CATEGORIES,
+  FRAGRANCE_CATALOG,
+  CATALOG_REFERENCES,
+  fragranceFilter,
 };

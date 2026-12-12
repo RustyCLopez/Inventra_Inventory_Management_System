@@ -16,12 +16,12 @@ async function main() {
       !process.argv.includes('--allow-existing')
     ) {
       throw new Error(
-        'Use --allow-existing to add the fictional perfume catalog alongside an existing database. Existing stock and accounts will be preserved.'
+        'Use --allow-existing to add the perfume catalog alongside an existing database. Existing stock and accounts will be preserved.'
       );
     }
     const result = await initializeFragranceCatalog(config);
     console.log(
-      `Perfume catalog ready: ${result.created} examples added, ${result.skipped} existing SKUs preserved. All added products start at zero stock.`
+      `Perfume catalog ready: ${result.created} fragrances added, ${result.skipped} existing SKUs preserved. Added products start at zero stock with pricing pending.`
     );
   } finally {
     await mongoose.disconnect();

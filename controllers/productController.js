@@ -54,6 +54,7 @@ function parse(body, { editing, existing } = {}) {
       volumeMl: v.decimal(body.volumeMl, 'Bottle size (mL)', 1, 2000),
       concentration: v.choice(body.concentration, concentrations, 'Concentration'),
       sellingPriceCentavos: v.money(body.sellingPrice, 'Selling price'),
+      pricingPending: false,
     });
   } else {
     Object.assign(data, {
@@ -72,6 +73,8 @@ exports.index = async (req, res) => {
   const brand = v.text(req.query.brand, 'Brand', 80);
   const concentration = v.text(req.query.concentration, 'Concentration', 40);
   const catalog = req.query.catalog === 'all' ? 'all' : 'fragrances';
+  const view = req.query.view === 'table' ? 'table' : 'grid';
+  const pricing = req.query.pricing === 'pending' ? 'pending' : '';
   const sort = ['name', 'newest', 'quantity', 'value'].includes(req.query.sort)
     ? req.query.sort
     : 'newest';
@@ -85,9 +88,12 @@ exports.index = async (req, res) => {
   if (concentration)
     filter.concentration = v.choice(concentration, concentrations, 'Concentration');
   if (status === 'low')
-    filter.$expr = { $and: [{ $lte: ['$quantity', '$reorderLevel'] }, { $gt: ['$quantity', 0] }] };
+    filter.$expr = {
+      $and: [{ $lte: ['$quantity', '$reorderLevel'] }, { $gt: ['$quantity', 0] }],
+    };
   if (status === 'out') filter.quantity = 0;
   if (status === 'healthy') filter.$expr = { $gt: ['$quantity', '$reorderLevel'] };
+  if (pricing) filter.pricingPending = true;
   const { page, limit } = v.paging(req.query);
   const sorts = {
     name: { name: 1, _id: 1 },
@@ -95,8 +101,8 @@ exports.index = async (req, res) => {
     quantity: { quantity: 1, name: 1 },
     value: { costCentavos: -1, name: 1 },
   };
-  const [products, total, categories, distinctBrands, allCount, fragranceCount] = await Promise.all(
-    [
+  const [products, total, categories, distinctBrands, allCount, fragranceCount] =
+    await Promise.all([
       Product.find(filter)
         .populate('category supplier')
         .sort(sorts[sort])
@@ -108,8 +114,7 @@ exports.index = async (req, res) => {
       Product.distinct('brand', { brand: { $nin: ['', null] } }),
       Product.countDocuments(),
       Product.countDocuments(fragranceFilter()),
-    ]
-  );
+    ]);
   const pages = Math.max(1, Math.ceil(total / limit));
   if (page > pages) return res.redirect(302, res.locals.pageLink(pages));
   res.render('products/index', {
@@ -121,6 +126,8 @@ exports.index = async (req, res) => {
       .sort((a, b) => a.localeCompare(b, 'en')),
     concentrations,
     catalog,
+    view,
+    pricing,
     legacyCount: allCount - fragranceCount,
     total,
     page,
@@ -153,9 +160,11 @@ exports.newForm = async (req, res) =>
   });
 exports.editForm = async (req, res) => {
   const product = notFound(await Product.findById(v.id(req.params.id)).lean(), 'Product');
-  product.cost = (product.costCentavos / 100).toFixed(2);
+  product.cost = product.pricingPending ? '' : (product.costCentavos / 100).toFixed(2);
   product.sellingPrice =
-    product.sellingPriceCentavos == null ? '' : (product.sellingPriceCentavos / 100).toFixed(2);
+    product.pricingPending || product.sellingPriceCentavos == null
+      ? ''
+      : (product.sellingPriceCentavos / 100).toFixed(2);
   res.render('products/form', {
     title: 'Edit product',
     product,
