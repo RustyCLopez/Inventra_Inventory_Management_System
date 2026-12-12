@@ -5,7 +5,7 @@
   })
 %>
 <section class="panel">
-  <div class="list-heading">
+  <div class="list-heading" data-live-region="movements-heading">
     <h2>
       Movement history
       <span class="count-badge"><%= total %></span>
@@ -39,6 +39,9 @@
       <a href="/movements" class="reset-link">Reset</a>
     <% } %>
   </form>
-  <%- include('../partials/movement-table') %><%- include('../partials/pagination') %>
+  <div data-live-region="movements-results">
+    <%- include('../partials/movement-table') %>
+    <%- include('../partials/pagination') %>
+  </div>
 </section>
 <%- include('../partials/end') %>

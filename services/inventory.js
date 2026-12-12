@@ -107,7 +107,7 @@ async function recordMovement(data, user) {
     const existing = await StockMovement.findOne({ requestId: data.requestId }).session(session);
     if (existing) {
       const sameRequest =
-        String(existing.product) === data.product &&
+        String(existing.product) === String(data.product).toLowerCase() &&
         existing.type === data.type &&
         existing.quantity === data.quantity &&
         String(existing.performedBy) === String(user._id) &&

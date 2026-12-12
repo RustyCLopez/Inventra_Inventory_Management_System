@@ -34,7 +34,7 @@ function email(value, required = false) {
 function id(value, label = 'Record') {
   if (typeof value !== 'string' || !mongoose.isObjectIdOrHexString(value))
     throw new AppError(`${label} is invalid.`, 400);
-  return value;
+  return value.toLowerCase();
 }
 function choice(value, values, label) {
   if (!values.includes(value)) throw new AppError(`Choose a valid ${label.toLowerCase()}.`);

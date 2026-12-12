@@ -32,12 +32,12 @@ Atlas provides the replica-set support needed by the inventory transaction servi
 
 Sa **Settings → Environment Variables**, ilagay ang mga sumusunod sa **Production** environment:
 
-| Name             | Value                                                                     |
-| ---------------- | ------------------------------------------------------------------------- |
-| `NODE_ENV`       | `production`                                                              |
-| `MONGODB_URI`    | Ang Atlas connection string na may `/inventra` database name              |
-| `SESSION_SECRET` | Eksaktong existing value mula sa ignored local `.env`                     |
-| `ENCRYPTION_KEY` | Eksaktong existing value mula sa ignored local `.env`                     |
+| Name             | Value                                                        |
+| ---------------- | ------------------------------------------------------------ |
+| `NODE_ENV`       | `production`                                                 |
+| `MONGODB_URI`    | Ang Atlas connection string na may `/inventra` database name |
+| `SESSION_SECRET` | Eksaktong existing value mula sa ignored local `.env`        |
+| `ENCRYPTION_KEY` | Eksaktong existing value mula sa ignored local `.env`        |
 
 **Kapag existing Atlas database ang gagamitin:** kopyahin ang `MONGODB_URI`, `SESSION_SECRET`, at `ENCRYPTION_KEY` mula sa working local `.env`. Value lang pagkatapos ng `=` ang ilagay sa Vercel. **Huwag palitan ang encryption key kapag may saved supplier notes**; hindi mababasa ng bagong key ang dating ciphertext. Ang kasalukuyang production database ay may secured Admin at Staff accounts na, kaya hindi kailangan ng `ADMIN_*` variables.
 
@@ -76,6 +76,8 @@ Huwag patakbuhin ang seed laban sa database na may records na. Sadyang nag-skip 
 ## 6. Hosted test bago submission
 
 - Hindi naka-login: `/products` redirects to `/login`.
+- Hindi naka-login: `/api/sync` returns JSON with status 401. Naka-login: may opaque `revision` at kasalukuyang account role; walang secrets.
+- Buksan sa dalawang signed-in tabs. Gumawa o mag-edit ng fictional category sa isa; dapat mag-update ang listing sa kabila sa loob ng humigit-kumulang walong segundo. Kapag may unsaved form, maghihintay ang update at mananatili ang draft.
 - Admin: create, read, edit, and delete an unused product, category, and supplier.
 - Product details: ipinapakita ang actual category at supplier names through `populate()`.
 - Stock in: tumataas ang balance at may movement record.

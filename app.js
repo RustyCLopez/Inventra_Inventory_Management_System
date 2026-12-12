@@ -86,13 +86,11 @@ function createApp(config) {
   app.use(csrf);
   app.use(routes(config));
   app.use((req, res) =>
-    res
-      .status(404)
-      .render('error', {
-        title: 'Page not found',
-        status: 404,
-        message: 'We could not find the page you are looking for.',
-      })
+    res.status(404).render('error', {
+      title: 'Page not found',
+      status: 404,
+      message: 'We could not find the page you are looking for.',
+    })
   );
   app.use((error, req, res, next) => {
     if (res.headersSent) return next(error);
@@ -107,17 +105,19 @@ function createApp(config) {
           ? 'Database operation failed.'
           : 'Internal operation failed.'
       );
-    res
-      .status(status)
-      .render('error', {
-        title: status === 403 ? 'Access denied' : 'Something went wrong',
-        status,
-        message:
-          message ||
-          (status === 413
-            ? 'This form is too large.'
-            : 'The request could not be completed. Please try again.'),
+    if (req.path.startsWith('/api/'))
+      return res.status(status).json({
+        message: message || 'Updates are temporarily unavailable. Please try again.',
       });
+    res.status(status).render('error', {
+      title: status === 403 ? 'Access denied' : 'Something went wrong',
+      status,
+      message:
+        message ||
+        (status === 413
+          ? 'This form is too large.'
+          : 'The request could not be completed. Please try again.'),
+    });
   });
   return app;
 }

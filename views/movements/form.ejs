@@ -35,6 +35,8 @@
               <% products.forEach((product) => { %>
                 <option
                   value="<%= product._id %>"
+                  data-quantity="<%= product.quantity %>"
+                  data-unit="<%= product.unit %>"
                   <%= String(movement.product) === String(product._id) ? 'selected' : '' %>
                 ><%= product.name %> (<%= product.sku %>) — <%= product.quantity %> <%= product.unit %> available</option>
               <% }); %>
@@ -64,9 +66,22 @@
               value="<%= movement.quantity || '' %>"
               placeholder="e.g. 10"
               data-movement-quantity
+              aria-describedby="quantity-help stock-preview"
             />
             <div class="form-text" id="quantity-help">
               Use a positive whole number for stock in or out.
+            </div>
+          </div>
+          <div class="col-12">
+            <div
+              class="stock-preview"
+              id="stock-preview"
+              data-stock-preview
+              data-state="idle"
+              role="status"
+              aria-live="polite"
+            >
+              Choose a product and enter a quantity to preview its new balance.
             </div>
           </div>
           <div class="col-12">

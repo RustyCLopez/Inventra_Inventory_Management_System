@@ -639,6 +639,41 @@ test('Mongoose schema validation rejects invalid records independent of HTML for
   );
 });
 
+test('case-equivalent product IDs safely retry a stock movement without increasing its balance twice', async () => {
+  const saved = await saveProduct(null, {
+    ...productFields(), name: 'Case insensitive movement product', sku: 'CASE-RETRY', costCentavos: 100,
+  });
+  const fields = movementFields({ product: String(saved._id).toUpperCase(), quantity: '3' });
+  assert.equal((await post(staff, '/movements', fields)).status, 303);
+  assert.equal((await post(staff, '/movements', fields)).status, 303);
+  const retry = await recordMovement({ ...fields, quantity: 3 }, staffUser);
+  assert.equal(retry.requestId, fields.requestId);
+  assert.equal((await Product.findById(saved._id)).quantity, 3);
+  assert.equal(await StockMovement.countDocuments({ product: saved._id }), 1);
+  const changed = await post(staff, '/movements', { ...fields, quantity: '4' });
+  assert.equal(changed.status, 409, 'A changed payload must still be rejected.');
+  assert.equal((await Product.findById(saved._id)).quantity, 3);
+});
+
+test('movement schema rejects negative receipts and issues while allowing signed adjustments', async () => {
+  const fields = {
+    product: product._id,
+    balanceAfter: 1,
+    performedBy: adminUser._id,
+    reason: 'Schema stock validation',
+  };
+  for (const type of ['in', 'out']) {
+    await assert.rejects(
+      StockMovement.create({ ...fields, type, quantity: -1, requestId: crypto.randomUUID() }),
+      { name: 'ValidationError' }
+    );
+  }
+  for (const quantity of [-1, 1]) {
+    const adjustment = new StockMovement({ ...fields, type: 'adjustment', quantity, requestId: crypto.randomUUID() });
+    await adjustment.validate();
+  }
+});
+
 test('AES-256-GCM uses a fresh IV and rejects tampering and wrong keys', () => {
   const first = encrypt('Private fictional note', key);
   const second = encrypt('Private fictional note', key);

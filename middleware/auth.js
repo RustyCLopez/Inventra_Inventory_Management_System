@@ -11,8 +11,9 @@ async function loadUser(req, res, next) {
   next();
 }
 function requireLogin(req, res, next) {
-  if (!req.user)
-    return res.redirect(['GET', 'HEAD'].includes(req.method) ? 302 : 303, '/login');
+  if (!req.user && req.path.startsWith('/api/'))
+    return res.status(401).json({ message: 'Your session expired. Sign in to continue.' });
+  if (!req.user) return res.redirect(['GET', 'HEAD'].includes(req.method) ? 302 : 303, '/login');
   next();
 }
 module.exports = { loadUser, requireLogin };

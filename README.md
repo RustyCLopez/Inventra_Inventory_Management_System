@@ -36,6 +36,8 @@ If PowerShell blocks `npm.ps1`, use `npm.cmd` in place of `npm`.
 - Initial stock on Add Product: a positive opening quantity saves the product balance and matching stock-in record together; zero creates an empty product.
 - Product search by name or SKU, category and stock filters, sorting, and pagination.
 - Dashboard counts, inventory value, low-stock alerts, and seven-day stock activity.
+- Automatic dashboard, list, and details updates across signed-in tabs and users. Visible tabs check shared database changes every eight seconds; drafts, focused controls, confirmations, filters, and scroll position are preserved.
+- Live connection/session status, stock balance previews, and duplicate-submit protection. Delete confirmations continue to work on rows inserted by live updates.
 - Stock in, stock out, and Admin-only signed adjustments with actor, reference, reason, and balance history.
 - MongoDB transactions prevent overselling and save the movement and new balance together. Retried requests use a unique request ID to avoid duplicate movements.
 - Admin-managed accounts, immediate role/deactivation checks, and authenticated private pages.
@@ -52,17 +54,17 @@ When adding a product, enter **Initial stock** in the selected unit. For example
 
 The final-activity requirements are implemented in the following parts of the system:
 
-| Requirement | Implementation |
-| --- | --- |
-| Required technologies | Node.js/Express, MongoDB Atlas/Mongoose, EJS/Bootstrap, express-session/connect-mongo, bcryptjs, Git/GitHub, and Vercel. |
-| Related collections and sample data | Five business models plus MongoDB sessions; Product references Category/Supplier, movements reference Product/User, and the seed uses fictional records. See [models](models) and [seed](scripts/seed.js). |
-| CRUD, forms, details, and validation | Products, categories, and suppliers have create/list/details/edit/delete routes. Server validation returns form errors; deleting records requires confirmation and preserves referenced records/history. See [controllers](controllers) and [inventory service](services/inventory.js). |
-| At least two useful additional features | Keyword search, category/stock filters, sorting, pagination, dashboard totals, low-stock alerts, and stock history. |
-| Login, logout, persistent sessions, and roles | MongoDB-backed sessions, session regeneration/destruction, private-route middleware, and distinct Admin/Staff permissions. See [authentication](controllers/authController.js), [middleware](middleware/auth.js), and [session configuration](app.js). |
-| Password protection and encryption | bcrypt with 12 rounds and `bcrypt.compare()`, HTTPS production cookies, AES-256-GCM supplier notes, and environment-managed secrets. See [encryption](utils/encryption.js). |
-| Required pages | Login, overview, searchable listings, create/edit forms, populated product details, team management, logout, and access-denied/error pages are implemented in [EJS views](views). |
-| GitHub, deployment, and setup documentation | Repository and live URL appear above; local setup, collections, account roles, and environment variables are documented here and in the [Vercel guide](docs/VERCEL_SETUP.md). |
-| Individual understanding check | Readable schemas, controllers, middleware, and EJS support the small code changes and explanations in the [live demo guide](docs/PRESENTATION.md#understanding-check-answers). This remains an individual explanation task. |
+| Requirement                                   | Implementation                                                                                                                                                                                                                                                                          |
+| --------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Required technologies                         | Node.js/Express, MongoDB Atlas/Mongoose, EJS/Bootstrap, express-session/connect-mongo, bcryptjs, Git/GitHub, and Vercel.                                                                                                                                                                |
+| Related collections and sample data           | Five business models plus MongoDB sessions; Product references Category/Supplier, movements reference Product/User, and the seed uses fictional records. See [models](models) and [seed](scripts/seed.js).                                                                              |
+| CRUD, forms, details, and validation          | Products, categories, and suppliers have create/list/details/edit/delete routes. Server validation returns form errors; deleting records requires confirmation and preserves referenced records/history. See [controllers](controllers) and [inventory service](services/inventory.js). |
+| At least two useful additional features       | Keyword search, category/stock filters, sorting, pagination, dashboard totals, low-stock alerts, and stock history.                                                                                                                                                                     |
+| Login, logout, persistent sessions, and roles | MongoDB-backed sessions, session regeneration/destruction, private-route middleware, and distinct Admin/Staff permissions. See [authentication](controllers/authController.js), [middleware](middleware/auth.js), and [session configuration](app.js).                                  |
+| Password protection and encryption            | bcrypt with 12 rounds and `bcrypt.compare()`, HTTPS production cookies, AES-256-GCM supplier notes, and environment-managed secrets. See [encryption](utils/encryption.js).                                                                                                             |
+| Required pages                                | Login, overview, searchable listings, create/edit forms, populated product details, team management, logout, and access-denied/error pages are implemented in [EJS views](views).                                                                                                       |
+| GitHub, deployment, and setup documentation   | Repository and live URL appear above; local setup, collections, account roles, and environment variables are documented here and in the [Vercel guide](docs/VERCEL_SETUP.md).                                                                                                           |
+| Individual understanding check                | Readable schemas, controllers, middleware, and EJS support the small code changes and explanations in the [live demo guide](docs/PRESENTATION.md#understanding-check-answers). This remains an individual explanation task.                                                             |
 
 ## Permissions
 
@@ -102,14 +104,14 @@ vercel.json              Function routing and template inclusion
 
 ### Collections and relationships
 
-| Collection       | Main fields and references                                                                             |
-| ---------------- | ------------------------------------------------------------------------------------------------------ |
-| `users`          | name, unique email, hidden passwordHash, role, active                                                  |
-| `categories`     | name, unique normalized nameKey, description                                                           |
-| `suppliers`      | name, contact details, hidden encrypted private notes                                                  |
-| `products`       | unique SKU, name, category → Category, supplier → Supplier, unit, costCentavos, quantity, reorderLevel |
+| Collection       | Main fields and references                                                                                                          |
+| ---------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| `users`          | name, unique email, hidden passwordHash, role, active                                                                               |
+| `categories`     | name, unique normalized nameKey, description                                                                                        |
+| `suppliers`      | name, contact details, hidden encrypted private notes                                                                               |
+| `products`       | unique SKU, name, category → Category, supplier → Supplier, unit, costCentavos, quantity, reorderLevel                              |
 | `stockmovements` | product → Product, performedBy → User, type, quantity, balanceAfter, reason, unique requestId, productSnapshot for deleted products |
-| `sessions`       | connect-mongo session data with an expiry index                                                        |
+| `sessions`       | connect-mongo session data with an expiry index                                                                                     |
 
 Money is stored as integer centavos to avoid floating-point currency errors. Quantities are whole units from 0 to 1,000,000. Relationships use `Schema.Types.ObjectId` with `ref`. Product details call `.populate('category supplier')`, and movement history populates product and actor references.
 
@@ -170,11 +172,19 @@ npm run check
 npm test
 ```
 
-The 29 automated tests cover authentication, MongoDB session persistence, CSRF, role checks, schema validation, CRUD, populated relationships, encrypted note protection, concurrent stock-outs, request retries, category/supplier deletion restrictions, secure production cookies, logout, and the Vercel handler. Product-deletion tests cover stocked and zero-balance products, preserved searchable snapshots, role checks, failed-deletion rollback, and movement retries after deletion. Initial-stock tests cover positive and zero quantities, creator attribution, bounds and malformed input, duplicate submissions, protected edits, and rollback when the opening movement fails. Regression checks also cover pagination routes and retained filters, administrator self-demotion, malformed account-status values, successful startup, and an occupied port. Invalid account status returns 400 and preserves the existing account. A Vercel-style response-helper regression follows login, logout, and protected POST redirects and verifies that the next request uses GET. Successful form submissions explicitly return 303 so the platform cannot replay a POST against the destination page. Database tests use an isolated real MongoDB replica set and never connect to your Atlas database.
+The current suite passes all **48 automated tests**. Syntax checks and EJS formatting checks also pass.
 
-All 29 automated tests passed. The public Vercel deployment passed 42 HTTP checks covering health and CSS delivery, Admin/Staff login, secure cookies, session persistence, CSRF, dashboard and forms, catalog CRUD and edits, populated relationships, encrypted supplier notes, Staff restrictions, related-record deletion protection, filtered pagination, search validation, errors, and logout. Temporary category, supplier, and product records were removed after verification. These HTTP checks did not modify live stock or user accounts; positive opening stock, stocked-product deletion, rollback, and concurrent stock-outs are tested in the isolated automated suite.
+Automated tests cover authentication, MongoDB sessions, CSRF, roles, CRUD, populated relationships, encrypted notes, concurrent stock-outs, stock retries, deletion/history preservation, initial stock and transaction rollback. Stock receipts and issues require positive quantities at the Mongoose model level; adjustment quantities can be signed. ObjectId casing does not break a valid retry. Server tests verify startup and occupied-port handling. Successful form submissions return 303 so a hosting redirect cannot replay a POST against the destination page. Database tests use isolated real MongoDB replica sets and never connect to your Atlas database.
 
-Visual browser review was unavailable because the computer-use host could not be reached.
+Realtime tests verify a shared revision across separate application instances, create/update/delete detection, immediate role and account-status checks, safe JSON errors, and preserved flash notifications. Client tests exercise form and polling behavior. Hosted checks use temporary fictional catalog records; stock transactions and account changes stay in the isolated test database.
+
+### Live updates
+
+Authenticated pages call `GET /api/sync` every eight seconds while visible and online. The server hashes selected inventory fields from MongoDB rather than keeping a process-local event counter, so separate Vercel instances agree on changes. Only an opaque revision and the current user's name, ID, and role are returned. No password hashes, supplier private notes, or session contents are exposed.
+
+Changed revisions refresh marked EJS regions using the current URL and its filters. Updates wait while a form has unsaved values, a control has focus, or a confirmation/submission is active. Expired sessions show a sign-in action while retaining the draft. Background requests do not consume success/error notifications intended for the next normal page view. This uses short HTTP polling; it is not an instantaneous push connection.
+
+Browser screenshot review requires a working computer-use host; HTTP and automated client checks can still run when that host is unavailable.
 
 ## Deployment and presentation
 

@@ -27,9 +27,15 @@ const movementSchema = new mongoose.Schema(
       type: Number,
       required: true,
       validate: {
-        validator: (value) =>
-          Number.isSafeInteger(value) && value !== 0 && Math.abs(value) <= 1000000,
-        message: 'Quantity must be a nonzero integer.',
+        validator: function (value) {
+          return (
+            Number.isSafeInteger(value) &&
+            value !== 0 &&
+            Math.abs(value) <= 1000000 &&
+            (this.type === 'adjustment' || value > 0)
+          );
+        },
+        message: 'Stock in and out need a positive whole number; adjustments need a nonzero whole number.',
       },
     },
     balanceAfter: {

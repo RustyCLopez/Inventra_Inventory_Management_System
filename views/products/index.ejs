@@ -5,7 +5,7 @@
   })
 %>
 <section class="panel">
-  <div class="list-heading">
+  <div class="list-heading" data-live-region="products-heading">
     <h2>
       All products
       <span class="count-badge"><%= total %></span>
@@ -48,6 +48,9 @@
       <a href="/products" class="reset-link">Reset</a>
     <% } %>
   </form>
-  <%- include('../partials/product-table') %><%- include('../partials/pagination') %>
+  <div data-live-region="products-results">
+    <%- include('../partials/product-table') %>
+    <%- include('../partials/pagination') %>
+  </div>
 </section>
 <%- include('../partials/end') %>

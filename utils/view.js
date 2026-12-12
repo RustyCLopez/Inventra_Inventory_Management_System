@@ -3,8 +3,9 @@ function flash(req, type, message) {
 }
 function viewHelpers(req, res, next) {
   const currentPath = req.path;
-  res.locals.flash = req.session.flash || null;
-  delete req.session.flash;
+  const background = req.path.startsWith('/api/') || req.get('X-Inventra-Live') === '1';
+  res.locals.flash = background ? null : req.session.flash || null;
+  if (!background) delete req.session.flash;
   res.locals.currentPath = currentPath;
   res.locals.money = (value) =>
     new Intl.NumberFormat('en-PH', { style: 'currency', currency: 'PHP' }).format(value / 100);

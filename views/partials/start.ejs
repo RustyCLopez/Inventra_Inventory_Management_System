@@ -4,6 +4,7 @@
   <header class="topbar">
     <div class="topbar-left">
       <button
+        type="button"
         class="icon-button mobile-menu"
         data-nav-toggle
         aria-label="Toggle navigation"
@@ -17,6 +18,21 @@
       <span><%= title %></span>
     </div>
     <div class="topbar-right">
+      <div
+        class="live-status"
+        data-live-status
+        data-state="connecting"
+        data-user-id="<%= currentUser._id %>"
+        data-user-role="<%= currentUser.role %>"
+        data-user-name="<%= currentUser.name %>"
+        role="status"
+        aria-live="polite"
+        aria-atomic="true"
+      >
+        <span class="live-dot" aria-hidden="true"></span>
+        <span data-live-label>Connecting live updates</span>
+        <a data-live-action hidden></a>
+      </div>
       <span class="date-label"><%- include('icon', {name:'calendar'}) %><%= date(new Date()) %></span>
       <span class="role-pill"><%= currentUser.role === 'admin' ? 'Admin' : 'Staff' %></span>
     </div>
@@ -29,12 +45,15 @@
       >
         <%- include('icon', { name: flash.type === 'success' ? 'check' : 'alert' }) %>
         <span><%= flash.message %></span>
-        <button class="icon-button" aria-label="Dismiss notification" data-dismiss>
+        <button type="button" class="icon-button" aria-label="Dismiss notification" data-dismiss>
           <%- include('icon', { name: 'close' }) %>
         </button>
       </div>
     <% } %>
-    <div class="page-heading">
+    <div
+      class="page-heading"
+      <%- typeof liveHeading !== 'undefined' && liveHeading ? 'data-live-region="page-heading"' : '' %>
+    >
       <div>
         <p class="eyebrow"><%= typeof eyebrow !== 'undefined' ? eyebrow : 'YOUR INVENTORY, CONNECTED' %></p>
         <h1><%= title %></h1>
