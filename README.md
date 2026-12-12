@@ -1,8 +1,8 @@
 # Inventra
 
-Inventory Management System
+Fragrance Inventory Management System
 
-A full-stack inventory application for the Node.js final activity. Manage products, categories, suppliers, and stock movements through a responsive EJS interface with Admin and Staff access.
+A full-stack perfume inventory application for the Node.js final activity. Manage designer fragrances, Middle Eastern perfumes, and local fragrances through a responsive EJS interface with Admin and Staff access. Products, categories, suppliers, and stock movements remain the core related records required by the activity.
 
 **Repository:** https://github.com/RustyCLopez/Inventra_Inventory_Management_System
 
@@ -17,7 +17,7 @@ npm install
 npm run demo
 ```
 
-Open **http://localhost:3000**. The demo starts a local MongoDB replica set, generates an ignored `.env` with random secrets, and adds fictional sample data to an empty demo database. The initial MongoDB binary download needs an internet connection. Subsequent runs reuse the binary in `.cache/mongodb-binaries`.
+Open **http://localhost:3000**. The demo starts a local MongoDB replica set, generates an ignored `.env` with random secrets, and adds fictional perfume sample data to an empty demo database. The initial MongoDB binary download needs an internet connection. Subsequent runs reuse the binary in `.cache/mongodb-binaries`.
 
 | Role  | Email                | Password      |
 | ----- | -------------------- | ------------- |
@@ -32,6 +32,9 @@ If PowerShell blocks `npm.ps1`, use `npm.cmd` in place of `npm`.
 
 ## Features
 
+- Fragrance profiles with brand, bottle size in mL, concentration, supplier, purchase cost, selling price, and stock quantity. Prices are stored as integer centavos.
+- Three starter collections: Designer Fragrances, Middle Eastern Perfumes, and Local Fragrances. Categories still support normal CRUD and populated relationships.
+- Brand/concentration search and filters, fragrance-only dashboard totals, and collection counts. **All inventory** keeps older generic records accessible without relabeling their units or changing stock history.
 - Product, category, and supplier CRUD, including details and edit pages.
 - Initial stock on Add Product: a positive opening quantity saves the product balance and matching stock-in record together; zero creates an empty product.
 - Product search by name or SKU, category and stock filters, sorting, and pagination.
@@ -48,7 +51,23 @@ If PowerShell blocks `npm.ps1`, use `npm.cmd` in place of `npm`.
 
 Saved stock movements are permanent. Correct mistakes with another movement. Admins can confirm deletion of a product, including one with remaining stock. This removes its balance from current inventory totals while preserving movement quantities, actors, dates, and a snapshot of the product name, SKU, and unit. Categories and suppliers used by products cannot be deleted until the connected products are reassigned or removed. User accounts are deactivated to preserve actor history.
 
-When adding a product, enter **Initial stock** in the selected unit. For example, `25` with unit `pcs` creates a balance of 25 pieces and an opening stock-in attributed to the signed-in user. Leave it at `0` when no units are available. Initial stock is available only when creating a product; later changes use **Stock movements**.
+When adding a fragrance, enter **Initial stock** in the selected unit. For example, `25` with unit `bottle` creates a balance of 25 bottles and an opening stock-in attributed to the signed-in user. Leave it at `0` when no units are available. Initial stock is available only when creating a product; later changes use **Stock movements**.
+
+## Perfume catalog
+
+The default catalog contains complete fragrance profiles. New fragrances require **brand, bottle size, concentration, and selling price**, in addition to SKU, category, supplier, cost, and reorder level. One SKU represents a particular fragrance/size/concentration; use separate SKUs for variants. Bottle sizes allow 1–2,000 mL with up to two decimal places. Concentrations include EDC, EDT, EDP, Parfum, Extrait, Perfume Oil, and Body Mist. The default stock unit is `bottle`; earlier units remain supported without conversion.
+
+Dashboard counts, inventory cost, retail value and the three collection cards describe fragrance profiles. The stock movement history and activity chart retain all earlier inventory events. Older generic records stay available under **All inventory**; leaving all profile fields blank on an older record preserves it. Completing its profile is an explicit edit, and never changes its stock quantity automatically. Selling prices are listed retail prices, not recorded sales revenue.
+
+Fresh local demos contain nine fictional fragrances from Maison Solenne, Sahra Atelier and Amihan Studio. These names, scent descriptions, suppliers, prices and quantities are demonstration data. They are not real designer products, authenticity claims or current market quotations. Fresh-demo opening quantities are recorded through normal stock movements.
+
+To add the same starter catalog alongside an existing database:
+
+```powershell
+npm.cmd run catalog:perfumes -- --allow-existing
+```
+
+This explicit import adds three categories, three fictional suppliers and up to nine sample fragrances at **zero stock**, then skips existing SKUs on repeat runs. It preserves existing products, quantities, prices, accounts, private supplier notes and stock history. It does not run automatically at startup or recreate deleted examples during normal use. Use stock-in to record actual deliveries.
 
 ## Activity requirements
 
@@ -104,14 +123,14 @@ vercel.json              Function routing and template inclusion
 
 ### Collections and relationships
 
-| Collection       | Main fields and references                                                                                                          |
-| ---------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| `users`          | name, unique email, hidden passwordHash, role, active                                                                               |
-| `categories`     | name, unique normalized nameKey, description                                                                                        |
-| `suppliers`      | name, contact details, hidden encrypted private notes                                                                               |
-| `products`       | unique SKU, name, category → Category, supplier → Supplier, unit, costCentavos, quantity, reorderLevel                              |
-| `stockmovements` | product → Product, performedBy → User, type, quantity, balanceAfter, reason, unique requestId, productSnapshot for deleted products |
-| `sessions`       | connect-mongo session data with an expiry index                                                                                     |
+| Collection       | Main fields and references                                                                                                                                                     |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `users`          | name, unique email, hidden passwordHash, role, active                                                                                                                          |
+| `categories`     | name, unique normalized nameKey, description                                                                                                                                   |
+| `suppliers`      | name, contact details, hidden encrypted private notes                                                                                                                          |
+| `products`       | unique SKU, name, brand, volumeMl, concentration, sellingPriceCentavos; category references Category; supplier references Supplier; unit, costCentavos, quantity, reorderLevel |
+| `stockmovements` | product → Product, performedBy → User, type, quantity, balanceAfter, reason, unique requestId, productSnapshot for deleted products                                            |
+| `sessions`       | connect-mongo session data with an expiry index                                                                                                                                |
 
 Money is stored as integer centavos to avoid floating-point currency errors. Quantities are whole units from 0 to 1,000,000. Relationships use `Schema.Types.ObjectId` with `ref`. Product details call `.populate('category supplier')`, and movement history populates product and actor references.
 
@@ -172,7 +191,7 @@ npm run check
 npm test
 ```
 
-The current suite passes all **48 automated tests**. Syntax checks and EJS formatting checks also pass.
+All **62 automated tests** pass, covering inventory, fragrance profiles, catalog migration, authentication, security, realtime, and client interactions. Syntax and EJS formatting checks also pass. Run the commands above after changing the application.
 
 Automated tests cover authentication, MongoDB sessions, CSRF, roles, CRUD, populated relationships, encrypted notes, concurrent stock-outs, stock retries, deletion/history preservation, initial stock and transaction rollback. Stock receipts and issues require positive quantities at the Mongoose model level; adjustment quantities can be signed. ObjectId casing does not break a valid retry. Server tests verify startup and occupied-port handling. Successful form submissions return 303 so a hosting redirect cannot replay a POST against the destination page. Database tests use isolated real MongoDB replica sets and never connect to your Atlas database.
 

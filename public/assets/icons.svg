@@ -1,5 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
 <symbol id="box" viewBox="0 0 24 24"><path d="m12 3 9 5v8l-9 5-9-5V8zM3 8l9 5 9-5M12 13v8M7.5 5.5l9 5"/></symbol>
+<symbol id="bottle" viewBox="0 0 24 24"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M9 6v3M15 6v3"/><rect x="5" y="9" width="14" height="13" rx="3"/><rect x="8" y="13" width="8" height="5" rx="1"/><path d="M10 15.5h4"/></symbol>
 <symbol id="grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></symbol>
 <symbol id="layers" viewBox="0 0 24 24"><path d="m12 3 10 5-10 5L2 8zM2 12l10 5 10-5M2 16l10 5 10-5"/></symbol>
 <symbol id="truck" viewBox="0 0 24 24"><path d="M3 17H2V5h12v12H7M14 9h4l4 4v4h-3M14 17h1"/><circle cx="5" cy="18" r="2"/><circle cx="17" cy="18" r="2"/></symbol>

@@ -1,18 +1,26 @@
 <%-
   include('../partials/start', {
-    subtitle: 'Keep your catalog organized and your stock levels in sight.',
-    actions: [{ href: '/products/new', label: 'Add product', icon: 'plus' }],
+    subtitle: 'Manage your fragrances by brand, bottle size, and concentration.',
+    actions: [{ href: '/products/new', label: 'Add fragrance', icon: 'plus' }],
   })
 %>
 <section class="panel">
   <div class="list-heading" data-live-region="products-heading">
     <h2>
-      All products
+      <%= catalog === 'all' ? 'All inventory' : 'Fragrance catalog' %>
       <span class="count-badge"><%= total %></span>
     </h2>
-    <span class="subtle-label">Your inventory catalog</span>
+    <% if (legacyCount && catalog !== 'all') { %>
+      <a class="collection-link" href="/products?catalog=all">
+        View all inventory, including
+        <%= number(legacyCount) %>
+        earlier products
+      </a>
+    <% } else { %>
+      <span class="subtle-label">A place for every scent</span>
+    <% } %>
   </div>
-  <form action="/products" class="filter-bar" method="get">
+  <form action="/products" class="filter-bar fragrance-filters" method="get">
     <div class="search-field">
       <%- include('../partials/icon', { name: 'search' }) %>
       <input
@@ -20,11 +28,27 @@
         type="search"
         name="q"
         value="<%= q %>"
-        placeholder="Search product or SKU…"
-        aria-label="Search products"
+        placeholder="Search fragrance, brand, concentration, or SKU…"
+        aria-label="Search fragrances, brands, concentrations, or SKUs"
         maxlength="100"
       />
     </div>
+    <select class="form-select" name="catalog" aria-label="Choose inventory catalog">
+      <option value="fragrances" <%= catalog === 'fragrances' ? 'selected' : '' %>>Fragrances</option>
+      <option value="all" <%= catalog === 'all' ? 'selected' : '' %>>All inventory</option>
+    </select>
+    <select class="form-select" name="brand" aria-label="Filter by fragrance brand">
+      <option value="">All brands</option>
+      <% brands.forEach((item) => { %>
+        <option value="<%= item %>" <%= brand === item ? 'selected' : '' %>><%= item %></option>
+      <% }); %>
+    </select>
+    <select class="form-select" name="concentration" aria-label="Filter by fragrance concentration">
+      <option value="">All concentrations</option>
+      <% concentrations.forEach((item) => { %>
+        <option value="<%= item %>" <%= concentration === item ? 'selected' : '' %>><%= item %></option>
+      <% }); %>
+    </select>
     <select class="form-select" name="category" aria-label="Filter by category">
       <option value="">All categories</option>
       <% categories.forEach((item) => { %>
@@ -44,7 +68,17 @@
       <option value="value" <%= sort === 'value' ? 'selected' : '' %>>Highest unit cost</option>
     </select>
     <button class="btn btn-outline-secondary" type="submit">Apply</button>
-    <% if (q || category || status || sort !== 'newest') { %>
+    <%
+      if (
+        q ||
+        category ||
+        status ||
+        brand ||
+        concentration ||
+        catalog !== 'fragrances' ||
+        sort !== 'newest'
+      ) {
+    %>
       <a href="/products" class="reset-link">Reset</a>
     <% } %>
   </form>

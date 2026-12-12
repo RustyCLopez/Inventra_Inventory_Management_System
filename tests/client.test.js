@@ -12,6 +12,8 @@ class Element {
     this.attributes = {};
     this.disabled = false;
     this.textContent = '';
+    this.value = '';
+    this.listeners = new Map();
   }
   setAttribute(name, value) {
     this.attributes[name] = value;
@@ -21,6 +23,9 @@ class Element {
   }
   closest() {
     return null;
+  }
+  addEventListener(type, listener) {
+    this.listeners.set(type, listener);
   }
 }
 
@@ -67,6 +72,7 @@ function harness(options = {}) {
     querySelector: (selector) => {
       if (selector === '[data-live-status]') return options.noLive ? null : live;
       if (selector === 'meta[name="inventra-revision"]') return { content: 'revision-1' };
+      if (selector === '[data-fragrance-profile]') return options.fragranceProfile || null;
       return null;
     },
     querySelectorAll: (selector) => {
@@ -76,6 +82,8 @@ function harness(options = {}) {
       if (selector === '[data-submitting]')
         return forms.map((form) => form.button).filter((button) => button.dataset.submitting);
       if (selector === '[data-live-region]') return options.noRegions ? [] : [region];
+      if (selector === '[data-fragrance-field]') return options.fragranceFields || [];
+      if (selector === '[data-fragrance-required]') return options.fragranceMarks || [];
       return [];
     },
   };
@@ -359,4 +367,47 @@ test('a focused control pauses replacement so keyboard focus is never removed', 
   assert.equal(browser.replacements, 0);
   assert.equal(browser.requests.length, 1);
   assert.match(browser.label.textContent, /finish editing/);
+});
+
+test('new fragrances require all four profile fields even before anything is entered', () => {
+  const fields = Array.from({ length: 4 }, () => new Element());
+  const marks = Array.from({ length: 4 }, () => new Element());
+  harness({
+    noLive: true,
+    fragranceProfile: new Element({ fragranceProfile: 'required' }),
+    fragranceFields: fields,
+    fragranceMarks: marks,
+  });
+  assert.ok(fields.every((field) => field.required));
+  assert.ok(marks.every((mark) => mark.textContent === '*'));
+});
+
+test('existing products can keep an empty profile but a partial conversion requires all fields', () => {
+  const fields = Array.from({ length: 4 }, () => new Element());
+  harness({
+    noLive: true,
+    fragranceProfile: new Element({ fragranceProfile: 'legacy' }),
+    fragranceFields: fields,
+  });
+  assert.ok(fields.every((field) => !field.required));
+  fields[0].value = 'Maison Inventra';
+  fields[0].listeners.get('input')();
+  assert.ok(fields.every((field) => field.required));
+  assert.equal(fields[0].value, 'Maison Inventra');
+  fields[0].value = '';
+  fields[0].listeners.get('input')();
+  assert.ok(fields.every((field) => !field.required));
+});
+
+test('an existing fragrance profile remains required when someone clears its fields', () => {
+  const fields = Array.from({ length: 4 }, () => new Element());
+  fields[0].value = 'Maison Inventra';
+  harness({
+    noLive: true,
+    fragranceProfile: new Element({ fragranceProfile: 'required' }),
+    fragranceFields: fields,
+  });
+  fields[0].value = '';
+  fields[0].listeners.get('input')();
+  assert.ok(fields.every((field) => field.required));
 });

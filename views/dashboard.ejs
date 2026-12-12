@@ -1,10 +1,10 @@
 <%-
   include('partials/start', {
-    subtitle: 'A clear view of what’s on your shelves and what needs your attention.',
+    subtitle: 'Your fragrance collection, stock levels, and daily movements at a glance.',
     eyebrow: `WELCOME BACK, ${currentUser.name.split(' ')[0].toUpperCase()}`,
     actions: [
       { href: '/movements/new', label: 'Record movement', icon: 'activity', secondary: true },
-      { href: '/products/new', label: 'Add product', icon: 'plus' },
+      { href: '/products/new', label: 'Add fragrance', icon: 'plus' },
     ],
   })
 %>
@@ -12,25 +12,21 @@
   <div class="stats-grid">
     <article class="stat-card">
       <div class="stat-top">
-        <span>Total products</span>
-        <span class="stat-icon"><%- include('partials/icon', { name: 'box' }) %></span>
+        <span>Fragrances</span>
+        <span class="stat-icon"><%- include('partials/icon', { name: 'bottle' }) %></span>
       </div>
       <strong><%= number(stats.products) %></strong>
-      <p>
-        Across
-        <%= categories %>
-        categories
-      </p>
+      <p>Distinct fragrance profiles in your catalog</p>
     </article>
     <article class="stat-card">
       <div class="stat-top">
-        <span>Inventory value</span>
+        <span>Fragrance stock value</span>
         <span class="stat-icon"><%- include('partials/icon', { name: 'wallet' }) %></span>
       </div>
       <strong class="stat-money"><%= money(stats.value) %></strong>
       <p>
         <%= number(stats.units) %>
-        units on hand, at unit cost
+        inventory units, at purchase cost
       </p>
     </article>
     <article class="stat-card">
@@ -42,7 +38,7 @@
       </div>
       <strong>
         <%= number(stats.low) %>
-        <span class="stat-unit">products</span>
+        <span class="stat-unit">fragrances</span>
       </strong>
       <p>
         <a href="/products?status=low">Review low stock</a>
@@ -62,12 +58,72 @@
       </p>
     </article>
   </div>
+  <section class="collection-overview" aria-labelledby="collection-title">
+    <div class="collection-heading">
+      <div>
+        <p class="eyebrow">THE COLLECTION</p>
+        <h2 id="collection-title">A place for every scent</h2>
+        <p>Three collections. One clear view of your fragrance stock.</p>
+      </div>
+      <div class="collection-totals">
+        <span>
+          <strong><%= number(fragranceStats.bottles) %></strong>
+          bottles on hand
+        </span>
+        <span>
+          <strong><%= money(fragranceStats.retailValue) %></strong>
+          at selling price
+        </span>
+      </div>
+    </div>
+    <div class="fragrance-collections">
+      <% fragranceMix.forEach((collection, index) => { %>
+        <article class="collection-card collection-card-<%= index %>">
+          <div class="collection-card-top">
+            <span class="collection-index"><%= String(index + 1).padStart(2, '0') %></span>
+            <span class="collection-bottle" aria-hidden="true">
+              <%- include('partials/icon', { name: 'bottle' }) %>
+            </span>
+          </div>
+          <h3>
+            <% if (collection.categoryId) { %>
+              <a href="/products?category=<%= collection.categoryId %>"><%= collection.name %></a>
+            <% } else { %>
+              <%= collection.name %>
+            <% } %>
+          </h3>
+          <div class="collection-card-bottom">
+            <span>
+              <strong><%= number(collection.count) %></strong>
+              fragrances
+            </span>
+            <span>
+              <%= number(collection.units) %>
+              stock units
+            </span>
+          </div>
+        </article>
+      <% }); %>
+    </div>
+    <div class="collection-footnote">
+      <span>
+        Starter catalog prices are illustrative. Use your actual supplier costs and selling prices.
+      </span>
+      <% if (fragranceStats.legacyProducts) { %>
+        <a href="/products?catalog=all">
+          All inventory ·
+          <%= number(fragranceStats.legacyProducts) %>
+          earlier products retained
+        </a>
+      <% } %>
+    </div>
+  </section>
   <div class="dashboard-middle">
     <section class="panel activity-panel">
       <div class="panel-heading">
         <div>
           <h2>Stock activity</h2>
-          <p>Units received and issued over the last 7 days</p>
+          <p>All inventory units received and issued over the last 7 days</p>
         </div>
         <span class="subtle-label">Last 7 days</span>
       </div>
@@ -153,7 +209,9 @@
       <div class="attention-list">
         <% lowStock.forEach((product) => { %>
           <a class="attention-item" href="/products/<%= product._id %>">
-            <span class="product-avatar small"><%- include('partials/icon', { name: 'box' }) %></span>
+            <span class="product-avatar small fragrance-avatar">
+              <%- include('partials/icon', { name: 'bottle' }) %>
+            </span>
             <div>
               <strong><%= product.name %></strong>
               <span><%= product.sku %></span>
@@ -170,8 +228,8 @@
         <% if (!lowStock.length) { %>
           <div class="empty-state compact">
             <%- include('partials/icon', { name: 'check' }) %>
-            <h3>Stock looks healthy</h3>
-            <p>No products need replenishment.</p>
+            <h3>Your collection is in balance</h3>
+            <p>No fragrances need replenishment.</p>
           </div>
         <% } %>
       </div>

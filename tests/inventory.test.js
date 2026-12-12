@@ -46,6 +46,11 @@ const productFields = () => ({
   cost: '250.50',
   reorderLevel: '3',
   description: 'Test product',
+  brand: 'Test Atelier',
+  volumeMl: '50',
+  concentration: 'EDP',
+  sellingPrice: '399.00',
+  sellingPriceCentavos: 39900,
 });
 const movementFields = (changes = {}) => ({
   product: String(product._id),
@@ -395,7 +400,8 @@ test('search, filters, pagination, forms and error pages render correctly', asyn
   const search = await admin.get('/products?q=Updated&status=low').expect(200);
   assert.ok(search.text.includes('Updated keyboard'));
   const escaped = await admin.get('/products?q=%5B').expect(200);
-  assert.ok(escaped.text.includes('No products here yet'));
+  assert.match(escaped.text, /class="empty-state"/);
+  assert.ok(!escaped.text.includes('Updated keyboard'));
   for (const route of [
     '/products/new',
     `/products/${product._id}/edit`,

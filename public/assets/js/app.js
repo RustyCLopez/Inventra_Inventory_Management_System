@@ -170,6 +170,26 @@
   productUnit?.addEventListener('change', updateStockUnit);
   updateStockUnit();
 
+  const fragranceProfile = document.querySelector('[data-fragrance-profile]');
+  const fragranceFields = [...document.querySelectorAll('[data-fragrance-field]')];
+  function updateFragranceRequirements() {
+    if (!fragranceProfile) return;
+    const required =
+      fragranceProfile.dataset.fragranceProfile !== 'legacy' ||
+      fragranceFields.some((field) => field.value.trim() !== '');
+    fragranceFields.forEach((field) => {
+      field.required = required;
+    });
+    document.querySelectorAll('[data-fragrance-required]').forEach((mark) => {
+      mark.textContent = required ? '*' : '';
+    });
+  }
+  fragranceFields.forEach((field) => {
+    field.addEventListener('input', updateFragranceRequirements);
+    field.addEventListener('change', updateFragranceRequirements);
+  });
+  updateFragranceRequirements();
+
   const live = document.querySelector('[data-live-status]');
   if (!live) return;
   const label = live.querySelector('[data-live-label]');

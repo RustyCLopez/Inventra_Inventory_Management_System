@@ -1,11 +1,11 @@
 <div class="nav-backdrop" data-nav-close></div>
 <aside class="sidebar" id="main-navigation" aria-label="Main navigation">
   <a href="/dashboard" class="brand">
-    <span class="brand-mark"><%- include('icon', { name: 'box' }) %></span>
+    <span class="brand-mark"><%- include('icon', { name: 'bottle' }) %></span>
     Inventra
   </a>
   <div class="sidebar-heading">
-    <span class="sidebar-heading-label">INVENTORY MANAGEMENT</span>
+    <span class="sidebar-heading-label">FRAGRANCE INVENTORY</span>
     <span class="sidebar-heading-line"></span>
     <span class="sidebar-heading-glyph" aria-hidden="true"></span>
   </div>
@@ -14,7 +14,7 @@
     <%
       const navigation = [
         { href: '/dashboard', label: 'Overview', icon: 'grid' },
-        { href: '/products', label: 'Products', icon: 'box' },
+        { href: '/products', label: 'Products', icon: 'bottle' },
         { href: '/categories', label: 'Categories', icon: 'layers' },
         { href: '/suppliers', label: 'Suppliers', icon: 'truck' },
         { href: '/movements', label: 'Stock movements', icon: 'activity' },
@@ -55,10 +55,10 @@
     <a class="sidebar-quick-add" href="/products/new">
       <span class="quick-add-symbol"><%- include('icon', { name: 'plus' }) %></span>
       <span>
-        <strong>A new arrival?</strong>
-        <span>Add it to your inventory</span>
+        <strong>A new fragrance?</strong>
+        <span>Add it to the collection</span>
       </span>
-      <%- include('icon', { name: 'box' }) %>
+      <%- include('icon', { name: 'bottle' }) %>
     </a>
     <div class="profile">
       <span class="avatar"><%= currentUser.name.charAt(0).toUpperCase() %></span>
@@ -74,7 +74,7 @@
       </form>
     </div>
     <div class="sidebar-footnote">
-      <span>INVENTRA SYSTEM</span>
+      <span>INVENTRA FRAGRANCES</span>
       <span>v1.0</span>
     </div>
   </div>

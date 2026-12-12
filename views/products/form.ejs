@@ -1,19 +1,35 @@
 <%-
   include('../partials/start', {
     subtitle: editing
-      ? 'Update product information. Use stock movements to change its balance.'
-      : 'Give your new product a home in the catalog.',
-    actions: [{ href: '/products', label: 'Back to products', secondary: true }],
+      ? 'Update fragrance details and pricing. Use stock movements to change its balance.'
+      : 'Add a fragrance, set its price, and record your opening stock.',
+    actions: [
+      {
+        href: editing && !product.brand ? '/products?catalog=all' : '/products',
+        label: editing && !product.brand ? 'Back to all inventory' : 'Back to products',
+        secondary: true,
+      },
+    ],
   })
+%>
+<%
+  const hasFragranceProfile = [
+    product.brand,
+    product.volumeMl,
+    product.concentration,
+    product.sellingPrice,
+  ].some((value) => value !== undefined && value !== null && String(value).trim() !== '');
+  const fragranceRequired =
+    typeof profileRequired === 'boolean' ? profileRequired : !editing || hasFragranceProfile;
 %>
 <div class="form-layout">
   <section class="panel form-panel">
     <div class="panel-heading">
       <div>
-        <h2>Product information</h2>
+        <h2>Fragrance & product information</h2>
         <p>Fields marked with * are required.</p>
       </div>
-      <%- include('../partials/icon', { name: 'box' }) %>
+      <%- include('../partials/icon', { name: 'bottle' }) %>
     </div>
     <div class="panel-body">
       <% if (error) { %>
@@ -28,11 +44,15 @@
           before adding products.
         </div>
       <% } %>
-      <form action="<%= editing ? `/products/${product._id}/edit` : '/products' %>" method="post">
+      <form
+        action="<%= editing ? `/products/${product._id}/edit` : '/products' %>"
+        method="post"
+        data-fragrance-profile="<%= fragranceRequired ? 'required' : 'legacy' %>"
+      >
         <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
         <div class="row g-4">
           <div class="col-md-8">
-            <label class="form-label" for="name">Product name *</label>
+            <label class="form-label" for="name">Fragrance / product name *</label>
             <input
               class="form-control"
               id="name"
@@ -40,7 +60,7 @@
               required
               maxlength="120"
               value="<%= product.name || '' %>"
-              placeholder="e.g. Wireless mouse"
+              placeholder="e.g. Amber No. 8 Eau de Parfum"
             />
           </div>
           <div class="col-md-4">
@@ -53,8 +73,80 @@
               maxlength="40"
               pattern="[A-Za-z0-9][A-Za-z0-9_-]*"
               value="<%= product.sku || '' %>"
-              placeholder="e.g. ELC-013"
+              placeholder="e.g. FRG-001"
             />
+          </div>
+          <div class="col-12">
+            <div class="form-section-heading">
+              <span class="section-number">01</span>
+              <div>
+                <h3>Fragrance profile</h3>
+                <p>
+                  <% if (fragranceRequired) { %>
+                    Keep each brand, bottle size, concentration, and selling price distinct.
+                  <% } else { %>
+                    This existing product has no fragrance profile. Leave all four fields blank to
+                    keep it as is, or complete all four to add one.
+                  <% } %>
+                </p>
+              </div>
+            </div>
+          </div>
+          <div class="col-12">
+            <label class="form-label" for="brand">
+              Brand
+              <span data-fragrance-required><%= fragranceRequired ? '*' : '' %></span>
+            </label>
+            <input
+              class="form-control"
+              id="brand"
+              name="brand"
+              maxlength="80"
+              value="<%= product.brand || '' %>"
+              placeholder="e.g. Maison Inventra"
+              data-fragrance-field
+              <%= fragranceRequired ? 'required' : '' %>
+            />
+          </div>
+          <div class="col-md-6">
+            <label class="form-label" for="volumeMl">
+              Bottle size (mL)
+              <span data-fragrance-required><%= fragranceRequired ? '*' : '' %></span>
+            </label>
+            <input
+              class="form-control"
+              id="volumeMl"
+              name="volumeMl"
+              type="number"
+              min="1"
+              max="2000"
+              step="0.01"
+              value="<%= product.volumeMl ?? '' %>"
+              placeholder="e.g. 100"
+              data-fragrance-field
+              <%= fragranceRequired ? 'required' : '' %>
+            />
+          </div>
+          <div class="col-md-6">
+            <label class="form-label" for="concentration">
+              Concentration
+              <span data-fragrance-required><%= fragranceRequired ? '*' : '' %></span>
+            </label>
+            <select
+              class="form-select"
+              id="concentration"
+              name="concentration"
+              data-fragrance-field
+              <%= fragranceRequired ? 'required' : '' %>
+            >
+              <option value="">Choose type</option>
+              <% concentrations.forEach((concentration) => { %>
+                <option
+                  value="<%= concentration %>"
+                  <%= product.concentration === concentration ? 'selected' : '' %>
+                ><%= concentration %></option>
+              <% }); %>
+            </select>
           </div>
           <div class="col-md-6">
             <label class="form-label" for="category">Category *</label>
@@ -80,7 +172,16 @@
               <% }); %>
             </select>
           </div>
-          <div class="col-md-4">
+          <div class="col-12">
+            <div class="form-section-heading">
+              <span class="section-number">02</span>
+              <div>
+                <h3>Pricing & inventory</h3>
+                <p>Track the purchase cost, selling price, and quantity separately.</p>
+              </div>
+            </div>
+          </div>
+          <div class="col-md-6">
             <label class="form-label" for="cost">Unit cost (PHP) *</label>
             <input
               id="cost"
@@ -95,15 +196,37 @@
               placeholder="0.00"
             />
           </div>
-          <div class="col-md-4">
+          <div class="col-md-6">
+            <label class="form-label" for="sellingPrice">
+              Selling price (PHP)
+              <span data-fragrance-required><%= fragranceRequired ? '*' : '' %></span>
+            </label>
+            <input
+              class="form-control"
+              id="sellingPrice"
+              name="sellingPrice"
+              type="number"
+              min="0"
+              max="1000000"
+              step="0.01"
+              value="<%= product.sellingPrice ?? '' %>"
+              placeholder="0.00"
+              data-fragrance-field
+              <%= fragranceRequired ? 'required' : '' %>
+            />
+            <div class="form-text">
+              The retail price per inventory unit. Inventory value uses the purchase cost.
+            </div>
+          </div>
+          <div class="col-md-6">
             <label class="form-label" for="unit">Unit *</label>
             <select class="form-select" id="unit" name="unit" required>
-              <% ['pcs', 'box', 'pack', 'kg', 'liter', 'set'].forEach((unit) => { %>
+              <% ['bottle', 'pcs', 'box', 'pack', 'kg', 'liter', 'set'].forEach((unit) => { %>
                 <option value="<%= unit %>" <%= product.unit === unit ? 'selected' : '' %>><%= unit %></option>
               <% }); %>
             </select>
           </div>
-          <div class="col-md-4">
+          <div class="col-md-6">
             <label class="form-label" for="reorderLevel">Reorder level *</label>
             <input
               class="form-control"
@@ -152,7 +275,12 @@
           </div>
         </div>
         <div class="form-actions">
-          <a class="btn btn-outline-secondary" href="/products">Cancel</a>
+          <a
+            class="btn btn-outline-secondary"
+            href="<%= editing && !product.brand ? '/products?catalog=all' : '/products' %>"
+          >
+            Cancel
+          </a>
           <button
             class="btn btn-primary"
             <%= !categories.length || !suppliers.length ? 'disabled' : '' %>
@@ -164,11 +292,15 @@
     </div>
   </section>
   <aside class="form-aside">
-    <span class="aside-icon"><%- include('../partials/icon', { name: 'layers' }) %></span>
-    <h3>A more useful catalog</h3>
+    <span class="aside-icon"><%- include('../partials/icon', { name: 'bottle' }) %></span>
+    <h3>Every fragrance, clearly defined</h3>
     <p>
-      Use a unique SKU to identify each product. Categories keep similar items together, while
-      suppliers connect each item to its source.
+      Give each size and concentration its own SKU. A 50 mL EDT and a 100 mL EDP remain separate
+      stock records, even when the fragrance name is the same.
+    </p>
+    <p>
+      Organize your collection with Designer Fragrances, Middle Eastern Perfumes, and Local
+      Fragrances categories.
     </p>
     <hr />
     <h3>Keep stock accountable</h3>

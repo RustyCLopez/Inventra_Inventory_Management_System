@@ -18,11 +18,19 @@ function integer(value, label, min = 0, max = 1000000) {
     throw new AppError(`${label} must be between ${min} and ${max}.`);
   return result;
 }
-function money(value) {
+function money(value, label = 'Unit cost') {
   if (typeof value !== 'string' || !/^\d{1,7}(\.\d{1,2})?$/.test(value))
-    throw new AppError('Unit cost must be a nonnegative amount with up to two decimal places.');
+    throw new AppError(`${label} must be a nonnegative amount with up to two decimal places.`);
   const result = Math.round(Number(value) * 100);
-  if (result > 100000000) throw new AppError('Unit cost cannot exceed ₱1,000,000.00.');
+  if (result > 100000000) throw new AppError(`${label} cannot exceed \u20b11,000,000.00.`);
+  return result;
+}
+function decimal(value, label, min, max) {
+  if (typeof value !== 'string' || !/^\d+(\.\d{1,2})?$/.test(value.trim()))
+    throw new AppError(`${label} must be a number with up to two decimal places.`);
+  const result = Number(value);
+  if (!Number.isFinite(result) || result < min || result > max)
+    throw new AppError(`${label} must be between ${min} and ${max}.`);
   return result;
 }
 function email(value, required = false) {
@@ -64,4 +72,15 @@ function paging(query) {
     limit: 10,
   };
 }
-module.exports = { text, integer, money, email, id, choice, password, escapedSearch, paging };
+module.exports = {
+  text,
+  integer,
+  money,
+  decimal,
+  email,
+  id,
+  choice,
+  password,
+  escapedSearch,
+  paging,
+};

@@ -1,7 +1,7 @@
 const Product = require('../models/Product');
 const Category = require('../models/Category');
-const Supplier = require('../models/Supplier');
 const StockMovement = require('../models/StockMovement');
+const { FRAGRANCE_CATEGORIES, fragranceFilter } = require('../config/fragrances');
 exports.index = async (req, res) => {
   const now = new Date();
   // Group the same Manila calendar dates used by the interface.
@@ -10,48 +10,94 @@ exports.index = async (req, res) => {
     Date.UTC(manila.getUTCFullYear(), manila.getUTCMonth(), manila.getUTCDate()) -
     8 * 60 * 60 * 1000;
   const start = new Date(midnightUTC - 6 * 86400000);
-  const [summary, categories, suppliers, movementsToday, lowStock, recent, activity] =
-    await Promise.all([
-      Product.aggregate([
-        {
-          $group: {
-            _id: null,
-            products: { $sum: 1 },
-            units: { $sum: '$quantity' },
-            value: { $sum: { $multiply: ['$quantity', '$costCentavos'] } },
-            low: { $sum: { $cond: [{ $lte: ['$quantity', '$reorderLevel'] }, 1, 0] } },
-          },
+  const profile = fragranceFilter();
+  const [
+    summary,
+    usedCategories,
+    usedSuppliers,
+    movementsToday,
+    lowStock,
+    recent,
+    activity,
+    totalProducts,
+    categoryRecords,
+    categoryTotals,
+  ] = await Promise.all([
+    Product.aggregate([
+      { $match: profile },
+      {
+        $group: {
+          _id: null,
+          products: { $sum: 1 },
+          units: { $sum: '$quantity' },
+          value: { $sum: { $multiply: ['$quantity', '$costCentavos'] } },
+          retailValue: { $sum: { $multiply: ['$quantity', '$sellingPriceCentavos'] } },
+          bottles: { $sum: { $cond: [{ $eq: ['$unit', 'bottle'] }, '$quantity', 0] } },
+          low: { $sum: { $cond: [{ $lte: ['$quantity', '$reorderLevel'] }, 1, 0] } },
         },
-      ]),
-      Category.countDocuments(),
-      Supplier.countDocuments(),
-      StockMovement.countDocuments({ createdAt: { $gte: new Date(midnightUTC) } }),
-      Product.find({ $expr: { $lte: ['$quantity', '$reorderLevel'] } })
-        .populate('category')
-        .sort({ quantity: 1, name: 1 })
-        .limit(5)
-        .lean(),
-      StockMovement.find()
-        .populate('product')
-        .populate('performedBy', 'name')
-        .sort({ createdAt: -1, _id: -1 })
-        .limit(5)
-        .lean(),
-      StockMovement.aggregate([
-        { $match: { createdAt: { $gte: start }, type: { $in: ['in', 'out'] } } },
-        {
-          $group: {
-            _id: {
-              day: {
-                $dateToString: { format: '%Y-%m-%d', date: '$createdAt', timezone: 'Asia/Manila' },
-              },
-              type: '$type',
+      },
+    ]),
+    Product.distinct('category', profile),
+    Product.distinct('supplier', profile),
+    StockMovement.countDocuments({ createdAt: { $gte: new Date(midnightUTC) } }),
+    Product.find({ ...profile, $expr: { $lte: ['$quantity', '$reorderLevel'] } })
+      .populate('category')
+      .sort({ quantity: 1, name: 1 })
+      .limit(5)
+      .lean(),
+    StockMovement.find()
+      .populate('product')
+      .populate('performedBy', 'name')
+      .sort({ createdAt: -1, _id: -1 })
+      .limit(5)
+      .lean(),
+    StockMovement.aggregate([
+      { $match: { createdAt: { $gte: start }, type: { $in: ['in', 'out'] } } },
+      {
+        $group: {
+          _id: {
+            day: {
+              $dateToString: { format: '%Y-%m-%d', date: '$createdAt', timezone: 'Asia/Manila' },
             },
-            total: { $sum: '$quantity' },
+            type: '$type',
           },
+          total: { $sum: '$quantity' },
         },
-      ]),
-    ]);
+      },
+    ]),
+    Product.countDocuments(),
+    Category.find({
+      nameKey: { $in: FRAGRANCE_CATEGORIES.map((name) => name.toLowerCase()) },
+    }).lean(),
+    Product.aggregate([
+      { $match: profile },
+      { $group: { _id: '$category', count: { $sum: 1 }, units: { $sum: '$quantity' } } },
+    ]),
+  ]);
+  const stats = summary[0] || {
+    products: 0,
+    units: 0,
+    value: 0,
+    low: 0,
+    bottles: 0,
+    retailValue: 0,
+  };
+  const fragranceStats = {
+    profiles: stats.products,
+    bottles: stats.bottles,
+    legacyProducts: totalProducts - stats.products,
+    retailValue: stats.retailValue,
+  };
+  const fragranceMix = FRAGRANCE_CATEGORIES.map((name) => {
+    const category = categoryRecords.find((item) => item.nameKey === name.toLowerCase());
+    const count = categoryTotals.find((item) => String(item._id) === String(category?._id));
+    return {
+      name,
+      count: count?.count || 0,
+      units: count?.units || 0,
+      categoryId: category ? String(category._id) : null,
+    };
+  });
   const chart = Array.from({ length: 7 }, (_, index) => {
     const day = new Date(start.getTime() + index * 86400000 + 8 * 3600000);
     const key = day.toISOString().slice(0, 10);
@@ -63,9 +109,11 @@ exports.index = async (req, res) => {
   });
   res.render('dashboard', {
     title: 'Overview',
-    stats: summary[0] || { products: 0, units: 0, value: 0, low: 0 },
-    categories,
-    suppliers,
+    stats,
+    fragranceStats,
+    fragranceMix,
+    categories: usedCategories.length,
+    suppliers: usedSuppliers.length,
     movementsToday,
     lowStock,
     recent,

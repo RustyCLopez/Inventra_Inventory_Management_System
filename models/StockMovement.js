@@ -13,7 +13,7 @@ const productSnapshotSchema = new mongoose.Schema(
     unit: {
       type: String,
       required: true,
-      enum: ['pcs', 'box', 'pack', 'kg', 'liter', 'set'],
+      enum: ['bottle', 'pcs', 'box', 'pack', 'kg', 'liter', 'set'],
     },
   },
   { _id: false }
@@ -35,7 +35,8 @@ const movementSchema = new mongoose.Schema(
             (this.type === 'adjustment' || value > 0)
           );
         },
-        message: 'Stock in and out need a positive whole number; adjustments need a nonzero whole number.',
+        message:
+          'Stock in and out need a positive whole number; adjustments need a nonzero whole number.',
       },
     },
     balanceAfter: {

@@ -1,11 +1,13 @@
 <div class="table-responsive">
-  <table class="table inventory-table">
+  <table class="table inventory-table fragrance-table">
     <thead>
       <tr>
         <th>Product</th>
         <th>Category</th>
+        <th>Size / type</th>
         <th>Stock on hand</th>
         <th>Unit cost</th>
+        <th>Selling price</th>
         <th>Status</th>
         <th><span class="visually-hidden">Actions</span></th>
       </tr>
@@ -18,19 +20,38 @@
         <tr>
           <td>
             <div class="product-cell">
-              <span class="product-avatar"><%- include('icon', { name: 'box' }) %></span>
+              <span class="product-avatar <%= product.brand ? 'fragrance-avatar' : '' %>">
+                <%- include('icon', { name: product.brand ? 'bottle' : 'box' }) %>
+              </span>
               <div>
                 <a class="record-link" href="/products/<%= product._id %>"><%= product.name %></a>
+                <% if (product.brand) { %>
+                  <span class="fragrance-brand"><%= product.brand %></span>
+                <% } %>
                 <span class="cell-subtitle"><%= product.sku %></span>
               </div>
             </div>
           </td>
           <td><%= product.category?.name || 'Unavailable' %></td>
+          <td class="fragrance-spec">
+            <% if (product.volumeMl && product.concentration) { %>
+              <strong>
+                <%= number(product.volumeMl) %>
+                mL
+              </strong>
+              <span class="cell-subtitle"><%= product.concentration %></span>
+            <% } else { %>
+              <span class="subtle-label">Not specified</span>
+            <% } %>
+          </td>
           <td>
             <strong class="quantity"><%= number(product.quantity) %></strong>
             <span class="unit-label"><%= product.unit %></span>
           </td>
           <td class="tabular"><%= money(product.costCentavos) %></td>
+          <td class="tabular retail-price">
+            <%= product.sellingPriceCentavos != null ? money(product.sellingPriceCentavos) : 'Not set' %>
+          </td>
           <td>
             <span
               class="status-badge <%= status === 'In stock' ? 'healthy' : status === 'Low stock' ? 'low' : 'out' %>"
@@ -52,12 +73,12 @@
       <% }); %>
       <% if (!products.length) { %>
         <tr>
-          <td colspan="6">
+          <td colspan="8">
             <div class="empty-state">
-              <%- include('icon', { name: 'box' }) %>
-              <h3>No products here yet</h3>
-              <p>Add a product or adjust your search filters.</p>
-              <a href="/products/new" class="btn btn-primary">Add product</a>
+              <%- include('icon', { name: 'bottle' }) %>
+              <h3>Your next scent starts here</h3>
+              <p>Add a fragrance or adjust your search filters.</p>
+              <a href="/products/new" class="btn btn-primary">Add fragrance</a>
             </div>
           </td>
         </tr>

@@ -3,7 +3,11 @@
     subtitle: product.sku,
     liveHeading: true,
     actions: [
-      { href: '/products', label: 'Back to products', secondary: true },
+      {
+        href: product.brand ? '/products' : '/products?catalog=all',
+        label: product.brand ? 'Back to products' : 'Back to all inventory',
+        secondary: true,
+      },
       {
         href: `/products/${product._id}/edit`,
         label: 'Edit product',
@@ -22,7 +26,7 @@
   <div class="detail-grid">
     <section class="panel">
       <div class="panel-heading">
-        <h2>Product details</h2>
+        <h2><%= product.brand ? 'Fragrance details' : 'Product details' %></h2>
         <span
           class="status-badge <%=
   product.quantity === 0
@@ -36,7 +40,48 @@
         </span>
       </div>
       <div class="panel-body">
+        <% if (product.brand) { %>
+          <div class="fragrance-identity">
+            <span class="fragrance-identity-icon">
+              <%- include('../partials/icon', { name: 'bottle' }) %>
+            </span>
+            <div>
+              <span class="fragrance-brand"><%= product.brand %></span>
+              <strong><%= product.name %></strong>
+              <span class="fragrance-profile-line">
+                <%= number(product.volumeMl) %>
+                mL
+                <span aria-hidden="true">·</span>
+                <%= product.concentration %>
+              </span>
+            </div>
+          </div>
+        <% } %>
         <dl class="details-list">
+          <% if (product.brand) { %>
+            <div>
+              <dt>Brand</dt>
+              <dd><%= product.brand %></dd>
+            </div>
+            <div>
+              <dt>Bottle size</dt>
+              <dd>
+                <%= number(product.volumeMl) %>
+                mL
+              </dd>
+            </div>
+            <div>
+              <dt>Concentration</dt>
+              <dd><%= product.concentration %></dd>
+            </div>
+            <div>
+              <dt>
+                Selling price /
+                <%= product.unit %>
+              </dt>
+              <dd><%= money(product.sellingPriceCentavos) %></dd>
+            </div>
+          <% } %>
           <div>
             <dt>Category</dt>
             <dd>
@@ -84,7 +129,9 @@
       </div>
     </section>
     <section class="panel balance-panel">
-      <span class="stat-icon"><%- include('../partials/icon', { name: 'box' }) %></span>
+      <span class="stat-icon">
+        <%- include('../partials/icon', { name: product.brand ? 'bottle' : 'box' }) %>
+      </span>
       <span class="balance-label">Current stock on hand</span>
       <strong class="balance-value">
         <%= number(product.quantity) %>
@@ -94,6 +141,12 @@
         <span>Total stock value</span>
         <strong><%= money(product.quantity * product.costCentavos) %></strong>
       </div>
+      <% if (product.sellingPriceCentavos != null) { %>
+        <div class="balance-total retail-total">
+          <span>At selling price</span>
+          <strong><%= money(product.quantity * product.sellingPriceCentavos) %></strong>
+        </div>
+      <% } %>
       <p>Stock changes are recorded in the movement history below.</p>
     </section>
   </div>
